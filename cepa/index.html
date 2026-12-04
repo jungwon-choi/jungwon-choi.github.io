@@ -259,7 +259,7 @@
     <div class="wrap">
       <div class="eyebrow">The problem</div>
       <h2>Missing modalities leave the target representation unidentifiable</h2>
-      <p class="lead">Modalities are absent due to acquisition costs, privacy restrictions, sensor failures, or data linkage. For example, a radiology report may not be committed by the prediction time. The model must still predict with the remaining modalities.</p>
+      <p class="lead">Modalities are absent due to acquisition costs, privacy restrictions, sensor failures, or data linkage. The model must still predict with the remaining modalities.</p>
       <div class="problem" role="img" aria-label="Two patients: one with EHR, chest X-ray and report, one whose report is missing; the same model must predict for both">
         <div class="prow"><div class="lab"><b>Complete modalities</b><span>EHR, CXR, radiology report</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 26h8l4-9 6 16 4-7h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span>EHR</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="36" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 10v26M24 14c-6 0-10 2-12 6M24 14c6 0 10 2 12 6M24 20c-5 0-9 2-11 5M24 20c5 0 9 2 11 5M24 26c-4 0-7 2-9 4M24 26c4 0 7 2 9 4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>CXR</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4h20l8 8v32H10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 20h16M16 27h16M16 34h11" stroke="currentColor" stroke-width="3"/></svg><span>report</span></div><div class="arrow">→</div><div class="model">multimodal model</div><div class="arrow">→</div><div class="out">mortality · phenotyping · length of stay</div></div>
         <div class="prow"><div class="lab"><b>Missing modality</b><span>radiology report unavailable</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 26h8l4-9 6 16 4-7h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span>EHR</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="36" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 10v26M24 14c-6 0-10 2-12 6M24 14c6 0 10 2 12 6M24 20c-5 0-9 2-11 5M24 20c5 0 9 2 11 5M24 26c-4 0-7 2-9 4M24 26c4 0 7 2 9 4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>CXR</span></div><div class="mod off"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4h20l8 8v32H10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 20h16M16 27h16M16 34h11" stroke="currentColor" stroke-width="3"/></svg><span>report · missing</span></div><div class="arrow">→</div><div class="model">multimodal model</div><div class="arrow">→</div><div class="out bad">prediction with a missing modality</div></div>
@@ -346,7 +346,7 @@
         <div class="step-num">③ Context-conditional CF alignment</div>
         <div class="props">
           <div class="prop"><h3>Gradient boundedness (Proposition 1)</h3><p>Since characteristic functions lie on the unit circle, \(\|\nabla_{\widehat{\mathbf{h}}}\mathcal{L}_{\text{CF}}\|_2 \le 4\max_k|\tau_k|\) independently of the context distribution and the kernel bandwidth.</p></div>
-          <div class="prop"><h3>Stop-gradient on kernel weights</h3><p>Detaching the kernel weights prevents degenerate solutions that collapse the context geometry. Across fixed bandwidths \(\sigma\in[0.1, 2.0]\), mortality AUROC varies by at most 0.8.</p></div>
+          <div class="prop"><h3>Stop-gradient on kernel weights</h3><p>Detaching the kernel weights prevents degenerate solutions that collapse the context geometry.</p></div>
         </div>
       </div>
     </div>
@@ -355,14 +355,17 @@
   <section id="context">
     <div class="wrap">
       <div class="eyebrow">Synthetic multimodal experiments</div>
-      <h2>Context-conditional targets yield the most coherent decision boundaries</h2>
+      <h2>CF alignment yields the most coherent decision boundaries</h2>
       <figure>
-        <div class="plate"><img src="static/synthetic_context.png" alt="Synthetic ring with 16 classes and 12 projected modalities; decision boundaries for MSE, MMD, CF without context and CF with context at 4 and 8 observed modalities" width="1800" height="638" loading="lazy"></div>
-        <figcaption>With few observed projections, the latent position on the ring is not identifiable. Conditioning the CF target on context improves accuracy by 1.6 points with 4 observed modalities and 3.2 points with 8.</figcaption>
+        <div class="plate"><img src="static/synthetic.png" alt="Decision boundaries for Zero, Mean, Learned, MSE, EP, MMD and CF fills with 1, 2, 4 and 8 observed modalities on a ring-structured latent space" width="1800" height="1022" loading="lazy"></div>
+        <figcaption>Ring-structured latent data with 12 projected modalities. Decision boundaries across fill strategies with \(M\in\{1,2,4,8\}\) observed modalities. CF (Ours) yields the most coherent boundaries.</figcaption>
       </figure>
-      <div class="charts" style="grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); margin-top:1rem">
-        <figure><div class="plate"><img src="static/chart_reg.png" alt="Mortality AUROC across 50, 75, 90 percent missing: CF 81.1, 78.0, 76.5 above MMD and no regularizer" width="1000" height="685" loading="lazy"></div><figcaption>Regularization ablation on MIMIC mortality: \(\mathcal{L}_{\text{CF}}\) outperforms marginal MMD at 50%, 75% and 90% missing.</figcaption></figure>
-        <figure><div class="plate"><img src="static/chart_diag.png" alt="Collapse diagnostics: variance 0.466 to 0.540 and diversity 0.488 to 0.568 with CF" width="800" height="759" loading="lazy"></div><figcaption>Representation diagnostics: \(\mathcal{L}_{\text{CF}}\) increases the variance and diversity of imputed representations.</figcaption></figure>
+      <div class="duo" style="margin-top:1.5rem; grid-template-columns: minmax(0,0.7fr) minmax(0,1.3fr)">
+        <figure><div class="plate"><img src="static/chart_diag.png" alt="Representation variance 0.466 to 0.540 and diversity 0.488 to 0.568 with L_CF" width="800" height="759" loading="lazy"></div></figure>
+        <div>
+          <h3>Representation diagnostics</h3>
+          <p class="note">On MIMIC mortality with one modality masked, adding \(\mathcal{L}_{\text{CF}}\) increases the variance and diversity of the predicted representations, indicating less collapse.</p>
+        </div>
       </div>
     </div>
   </section>
