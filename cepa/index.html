@@ -373,6 +373,13 @@
     <div class="wrap">
       <div class="eyebrow">Synthetic multimodal experiments</div>
       <h2>CF alignment yields the most coherent decision boundaries</h2>
+      <div class="duo" style="margin-bottom:1.5rem; grid-template-columns: minmax(0,0.45fr) minmax(0,1.55fr)">
+        <figure><div class="plate"><img src="static/ring.png" alt="16 classes on a latent ring, with 12 projection directions, one per modality" width="800" height="800" loading="lazy"></div></figure>
+        <div>
+          <h3>Setup</h3>
+          <p class="note">16 classes lie on a latent ring, and each of the 12 modalities observes one projection direction. With few observed directions, the position on the ring is ambiguous, so the missing modalities are not identifiable.</p>
+        </div>
+      </div>
       <figure>
         <div class="plate"><img src="static/synthetic.png" alt="Decision boundaries for Zero, Mean, Learned, MSE, EP, MMD and CF fills with 1, 2, 4 and 8 observed modalities on a ring-structured latent space" width="1800" height="1022" loading="lazy"></div>
         <figcaption>Ring-structured latent data with 12 projected modalities. Decision boundaries across fill strategies with \(M\in\{1,2,4,8\}\) observed modalities.</figcaption>
