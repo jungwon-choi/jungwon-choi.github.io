@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CEPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="CEPA: Context-Aware Generative Imputation for Robust Multimodal Learning in Missing Modality Scenarios (NeurIPS 2026)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] },
+    svg: { fontCache: "global" },
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" defer></script>
+<style>
+  /* Layout: one reading column (~62rem) with full-bleed tinted bands for the thesis and the BibTeX; figures sit on white plates in both themes. */
+  :root {
+    --bg: #ffffff;
+    --fg: #17202b;
+    --muted: #586373;
+    --accent: #004191;
+    --accent-ink: #ffffff;
+    --tint: #eef3fa;
+    --rule: #dbe2eb;
+    --plate: #ffffff;
+    --plate-rule: #e3e8ef;
+    --obs: #3f7f32;
+    --imp: #b23b37;
+    --row-hi: #e8f0fb;
+    --code-bg: #f4f6f9;
+    --font-display: "Instrument Sans", "Inter", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1520; --fg: #e4e9f0; --muted: #9aa6b5; --accent: #8db3ec; --accent-ink: #0e1520;
+      --tint: #142033; --rule: #243145; --plate: #ffffff; --plate-rule: #2b3a50;
+      --obs: #7cc06b; --imp: #ec8580; --row-hi: #1a2a42; --code-bg: #131c29; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1520; --fg: #e4e9f0; --muted: #9aa6b5; --accent: #8db3ec; --accent-ink: #0e1520;
+    --tint: #142033; --rule: #243145; --plate: #ffffff; --plate-rule: #2b3a50;
+    --obs: #7cc06b; --imp: #ec8580; --row-hi: #1a2a42; --code-bg: #131c29; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 62rem; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  a { color: var(--accent); text-underline-offset: 0.18em; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.01em; margin: 0; }
+  p { margin: 0; }
+  .prose { max-width: 44rem; }
+  .muted { color: var(--muted); }
+
+  /* hero */
+  header.hero { padding-block: 3.5rem 2.25rem; }
+  .venue {
+    display: inline-block; font-family: var(--font-display); font-weight: 600; font-size: 0.8rem;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
+    border: 1px solid var(--accent); border-radius: 999px; padding: 0.2rem 0.75rem; margin-bottom: 1.25rem;
+  }
+  .hero h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.12; font-weight: 700; max-width: 52rem; }
+  .hero h1 .name { color: var(--accent); }
+  .authors { margin-top: 1.25rem; font-size: 1.125rem; font-weight: 500; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+  .affil { margin-top: 0.25rem; color: var(--muted); }
+  .links { margin-top: 1.75rem; display: flex; flex-wrap: wrap; gap: 0.625rem; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.05rem; border-radius: 8px;
+    font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; text-decoration: none;
+    background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent);
+  }
+  .btn.ghost { background: transparent; color: var(--accent); }
+  .btn[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+  .btn svg { width: 1.05em; height: 1.05em; fill: currentColor; }
+
+  /* thesis band */
+  .band { background: var(--tint); border-block: 1px solid var(--rule); }
+  .thesis { padding-block: 2rem; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
+  .thesis blockquote { margin: 0; font-family: var(--font-display); font-size: clamp(1.35rem, 2.6vw, 1.85rem); line-height: 1.3; font-weight: 600; }
+  .thesis blockquote .obs { color: var(--obs); }
+  .thesis blockquote .imp { color: var(--imp); }
+  .thesis ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
+  .thesis li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0.5rem; font-size: 0.98rem; }
+  .thesis li b { font-family: var(--font-display); }
+  .thesis .k { font-family: var(--font-display); font-weight: 700; color: var(--accent); }
+
+  /* sections */
+  main section { padding-block: 3rem 0.5rem; }
+  .eyebrow { font-family: var(--font-display); font-weight: 600; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+  h2 { font-size: clamp(1.5rem, 2.8vw, 2rem); line-height: 1.2; margin-bottom: 1rem; }
+  h3 { font-size: 1.25rem; line-height: 1.3; margin-bottom: 0.5rem; }
+  .stack { display: grid; gap: 1.25rem; }
+
+  figure { margin: 0; }
+  .plate { background: var(--plate); border: 1px solid var(--plate-rule); border-radius: 10px; padding: 1rem; }
+  .plate img { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: 0.6rem; font-size: 0.92rem; color: var(--muted); max-width: 48rem; }
+  figcaption b { color: var(--fg); }
+
+  .steps { display: grid; gap: 2.5rem; margin-top: 1.5rem; }
+  .step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+  .step.flip > :first-child { order: 2; }
+  .step-num { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 0.95rem; letter-spacing: 0.04em; margin-bottom: 0.25rem; }
+  .step p + p { margin-top: 0.75rem; }
+
+  .core { border: 1px solid var(--rule); border-radius: 14px; padding: clamp(1rem, 3vw, 2rem); margin-top: 1.5rem; }
+  .core-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 2rem; align-items: start; }
+  .core ol { margin: 0.75rem 0 0; padding-left: 1.25rem; display: grid; gap: 0.6rem; }
+  .eq { overflow-x: auto; padding: 0.25rem 0; }
+  .obs { color: var(--obs); font-weight: 600; }
+  .imp { color: var(--imp); font-weight: 600; }
+  .props { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-top: 1.5rem; }
+  .prop { background: var(--tint); border-radius: 10px; padding: 1rem 1.1rem; }
+  .prop h3 { font-size: 1.05rem; }
+
+  .charts { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 0.8fr); gap: 1rem; }
+
+  /* tables */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 0.45rem 0.7rem; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font-family: var(--font-display); font-weight: 600; border-bottom: 1px solid var(--rule); }
+  thead tr.group th { border-bottom: 0; padding-bottom: 0.1rem; }
+  thead tr.group th[colspan] { text-align: center; }
+  tbody tr.sep td { font-style: italic; color: var(--muted); padding-top: 0.7rem; }
+  tbody tr.ours td { background: var(--row-hi); font-weight: 600; }
+  td .sd { color: var(--muted); font-size: 0.8em; margin-left: 0.15em; }
+  td.best { font-weight: 700; }
+  td.second { text-decoration: underline; text-underline-offset: 0.2em; }
+  .tables-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+  .tcap { font-size: 0.92rem; color: var(--muted); margin-bottom: 0.5rem; }
+  .tcap b { color: var(--fg); }
+  .check { color: var(--obs); }
+  .cross { color: var(--muted); }
+
+  /* bibtex */
+  .bib { padding-block: 2.5rem; }
+  .bib-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+  pre.bibtex { margin: 0; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.55; }
+  .copy { font-family: var(--font-display); font-weight: 600; font-size: 0.85rem; padding: 0.4rem 0.8rem; border-radius: 7px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+  footer { padding-block: 2rem 3rem; font-size: 0.88rem; color: var(--muted); }
+
+  @media (max-width: 760px) {
+    .thesis, .step, .core-grid, .props, .tables-2, .charts { grid-template-columns: minmax(0, 1fr); }
+    .step.flip > :first-child { order: 0; }
+    header.hero { padding-block: 2.25rem 1.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="venue">NeurIPS 2026</span>
+    <h1><span class="name">CEPA</span>: Context-Aware Generative Imputation for Robust Multimodal Learning in Missing Modality Scenarios</h1>
+    <div class="authors"><span>Jungwon Choi</span><span>Juho Lee</span></div>
+    <div class="affil">Kim Jaechul Graduate School of AI, KAIST</div>
+    <nav class="links" aria-label="Paper resources">
+      <a class="btn" href="#" aria-disabled="true" title="Link will be added when the camera-ready is public">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 3.5V8h4.5"/></svg>Paper (soon)</a>
+      <a class="btn" href="https://github.com/jungwon-choi/CEPA">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code</a>
+      <a class="btn ghost" href="#bibtex">BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<div class="band">
+  <div class="wrap thesis">
+    <blockquote>A missing modality has no target. Instead of regressing the <span class="imp">imputed</span> embedding to a point, CEPA matches it to the <span class="obs">conditional distribution of observed neighbours</span>.</blockquote>
+    <ul>
+      <li><span class="k">1</span><span><b>Latent imputation.</b> Predict the missing embedding from the observed ones, with no raw-input synthesis.</span></li>
+      <li><span class="k">2</span><span><b>Context-conditional CF alignment.</b> Match imputed embeddings to context-similar observations in the characteristic-function domain.</span></li>
+      <li><span class="k">3</span><span><b>MIMIC and CMU-MOSEI.</b> Comparable or better than 11 baselines on three clinical tasks and a sentiment benchmark.</span></li>
+    </ul>
+  </div>
+</div>
+
+<main>
+  <section id="abstract">
+    <div class="wrap">
+      <div class="eyebrow">Abstract</div>
+      <p class="prose">Multimodal models often suffer from missing data modalities due to acquisition costs, privacy constraints, or sensor failures, leading to severe performance degradation. Existing approaches based on shared representations or expert routing struggle when modality-specific information is absent. When a modality is unobserved, the target representation is not uniquely identifiable, making naive latent prediction prone to degenerate or collapsed solutions. We propose Cross-modal Embedding Prediction and Alignment (CEPA), a framework that addresses missing modalities through task-driven latent representation imputation rather than raw input synthesis. CEPA employs masked representation learning with data-driven masking patterns and a context-conditional distribution alignment objective that stabilizes latent prediction and mitigates representation collapse. We evaluate CEPA on the MIMIC multimodal benchmark spanning EHR time-series, chest X-rays, and radiology reports, across three clinical prediction tasks under controlled missing-modality patterns, and on the CMU-MOSEI sentiment benchmark. CEPA achieves comparable or better performance than prior missing-modality methods, with ablations confirming the contribution of adaptive masking and context-conditional alignment.</p>
+    </div>
+  </section>
+
+  <section id="method">
+    <div class="wrap">
+      <div class="eyebrow">Method</div>
+      <h2>Predict the missing embedding, then align its distribution</h2>
+      <figure>
+        <div class="plate"><img src="static/cepa_overview.png" alt="CEPA overview: adaptive masking, cross-modal prediction, context-conditional CF matching, and inference" width="2000" height="820"></div>
+        <figcaption><b>Overview of CEPA</b> with modalities 1 and 2 observed and modality 3 missing. (a) Adaptive masking selects the tokens to hide. (b) The predictor reconstructs masked observed tokens and fills the missing modality from learnable queries. (c) The imputed embedding is aligned to context-similar observations. (d) At inference only the encoders and the predictor are used.</figcaption>
+      </figure>
+
+      <div class="steps">
+        <div class="step">
+          <div>
+            <div class="step-num">Step 1 · Mask</div>
+            <h3>Adaptive cross-modal masking</h3>
+            <p>An EMA copy of the predictor and a mask head score every observed token. The Top-\(K\) highest-scoring positions are replaced by placeholders, so the predictor has to infer the most informative content from the other modalities instead of copying it.</p>
+            <p class="muted">Learned cross-modal masking reaches 81.1 AUROC on mortality, ahead of random (79.6) and block (79.9) masking.</p>
+          </div>
+          <figure><div class="plate"><img src="static/adaptive_masking.png" alt="Adaptive masking: EMA predictor and mask head score tokens, Top-K positions are masked" width="1400" height="805" loading="lazy"></div></figure>
+        </div>
+
+        <div class="step flip">
+          <div>
+            <div class="step-num">Step 2 · Predict</div>
+            <h3>Cross-modal embedding prediction</h3>
+            <p>Each observed modality is encoded, and a shared predictor \(g_\phi\) produces embeddings for every slot. \(\mathcal{L}_{\text{obs}}\) reconstructs masked observed tokens and \(\mathcal{L}_{\text{cross}}\) keeps predictions consistent across modalities. A missing modality has no target, so neither loss constrains its imputed embedding directly.</p>
+          </div>
+          <div class="prop">
+            <div class="eq">\[\mathcal{L} = \mathcal{L}_{\text{task}} + \alpha\,\mathcal{L}_{\text{obs}} + \beta\,\mathcal{L}_{\text{cross}} + \gamma\,\mathcal{L}_{\text{CF}}\]</div>
+            <p class="muted" style="font-size:0.92rem">\(\mathcal{L}_{\text{CF}}\) is the term that supervises the missing slot.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="core" id="cf">
+        <div class="step-num">Step 3 · Align</div>
+        <h2 style="margin-bottom:0.5rem">Context-conditional characteristic-function matching</h2>
+        <div class="core-grid">
+          <figure><div class="plate"><img src="static/cf_matching.png" alt="CF matching: kernel weights over context, observed and imputed points in embedding space, and CF curves over projections" width="1100" height="1445" loading="lazy"></div></figure>
+          <div>
+            <p>Samples that do observe modality \(m\) and share a similar context provide an empirical target for the missing one.</p>
+            <ol>
+              <li><b>Find neighbours.</b> A set encoder pools the observed modalities into a context \(\mathbf{c}\). Kernel weights \(w_{ij}\propto\kappa(\mathbf{c}_i,\mathbf{c}_j)\) are detached with stop-grad.</li>
+              <li><b>Build a target.</b> Observed neighbours give a Nadaraya–Watson estimate of the conditional CF:
+                <div class="eq">\[\varphi_{\mathbf{c}_i}(\tau,\mathbf{a}) = \sum_{j\in B_m} w_{ij}\, e^{\,\mathrm{i}\tau\mathbf{a}^\top\mathbf{h}_j}\]</div></li>
+              <li><b>Match.</b> The same estimate over imputed embeddings, \(\widehat{\varphi}\), is aligned to the target over random projections \(\mathbf{a}_\ell\) and frequencies \(\tau_k\):
+                <div class="eq">\[\mathcal{L}_{\text{CF}} = \frac{1}{|B_m^c|}\sum_{i\in B_m^c}\frac{1}{N_aN_\tau}\sum_{\ell,k}\Bigl|\,\varphi_{\mathbf{c}_i}(\tau_k,\mathbf{a}_\ell)-\widehat{\varphi}_{\mathbf{c}_i}(\tau_k,\mathbf{a}_\ell)\Bigr|^2\]</div></li>
+            </ol>
+          </div>
+        </div>
+        <div class="props">
+          <div class="prop">
+            <h3>Bounded gradient</h3>
+            <p>CF values lie on the unit circle, so with unit projections \(\|\nabla_{\widehat{\mathbf{h}}}\mathcal{L}_{\text{CF}}\|_2 \le 4\max_k|\tau_k|\), independent of the context distribution and the kernel bandwidth.</p>
+          </div>
+          <div class="prop">
+            <h3>Stop-grad keeps context diverse</h3>
+            <p>Detaching the kernel weights prevents the context space from collapsing to make the matching easy. Varying \(\sigma\) from 0.1 to 2.0 changes mortality AUROC by at most 0.8.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="why-cf">
+    <div class="wrap">
+      <div class="eyebrow">Why distribution matching</div>
+      <h2>CF matching beats point and marginal alternatives</h2>
+      <p class="prose" style="margin-bottom:1.25rem">On a synthetic ring with 12 projected modalities, CF yields the most coherent decision boundaries. On MIMIC mortality, it improves over marginal MMD at every missing ratio and increases the variance and diversity of imputed representations.</p>
+      <div class="charts">
+        <figure><div class="plate"><img src="static/chart_synth.png" alt="Synthetic accuracy with 4 and 8 observed modalities: CF 82.3 and 91.5, best among Mean, MSE, EP, MMD" width="1400" height="648" loading="lazy"></div></figure>
+        <figure><div class="plate"><img src="static/chart_reg.png" alt="Mortality AUROC across 50, 75, 90 percent missing: CF 81.1, 78.0, 76.5 above MMD and no regularizer" width="1000" height="685" loading="lazy"></div></figure>
+        <figure><div class="plate"><img src="static/chart_diag.png" alt="Collapse diagnostics: variance 0.466 to 0.540 and diversity 0.488 to 0.568 with CF" width="800" height="759" loading="lazy"></div></figure>
+      </div>
+      <figure style="margin-top:1rem">
+        <div class="plate"><img src="static/synthetic.png" alt="Decision boundaries for Zero, Mean, Learned, MSE, EP, MMD and CF fills with 1, 2, 4 and 8 observed modalities" width="1800" height="1022" loading="lazy"></div>
+        <figcaption><b>Synthetic decision boundaries</b> for each fill strategy with \(M\in\{1,2,4,8\}\) observed modalities. Static fills fragment the boundary, MSE and marginal MMD under-use context, and CF stays coherent.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="wrap stack">
+      <div>
+        <div class="eyebrow">Results</div>
+        <h2>MIMIC clinical prediction at 50% missing</h2>
+        <p class="tcap">EHR time-series, chest X-rays and radiology reports. Mean ± std over five runs. <b>Bold</b> is best, underline is second best. † excluded from LoS due to discrete labels.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr class="group"><th></th><th colspan="2">In-hospital mortality</th><th colspan="2">Phenotyping</th><th colspan="2">Length of stay</th></tr>
+            <tr><th>Method</th><th>AUROC ↑</th><th>AUPRC ↑</th><th>AUROC ↑</th><th>AUPRC ↑</th><th>MAE ↓</th><th>κ ↑</th></tr>
+          </thead>
+          <tbody>
+            <tr class="sep"><td colspan="7">Missing-modality methods</td></tr>
+            <tr><td>SMIL</td><td>78.4<span class="sd">±1.7</span></td><td>43.4<span class="sd">±4.9</span></td><td class="second">70.5<span class="sd">±0.4</span></td><td>41.6<span class="sd">±0.3</span></td><td>76.4<span class="sd">±0.8</span></td><td>23.7<span class="sd">±2.3</span></td></tr>
+            <tr><td>MUSE†</td><td>77.5<span class="sd">±1.4</span></td><td>44.8<span class="sd">±2.1</span></td><td>68.7<span class="sd">±0.5</span></td><td>39.8<span class="sd">±0.6</span></td><td>–</td><td>–</td></tr>
+            <tr><td>ShaSpec</td><td>77.6<span class="sd">±4.1</span></td><td>42.5<span class="sd">±7.2</span></td><td>68.0<span class="sd">±1.0</span></td><td>38.0<span class="sd">±1.3</span></td><td>77.8<span class="sd">±0.3</span></td><td>18.6<span class="sd">±6.9</span></td></tr>
+            <tr><td>M3Care</td><td>78.1<span class="sd">±1.1</span></td><td>46.8<span class="sd">±1.4</span></td><td>69.0<span class="sd">±0.4</span></td><td>39.3<span class="sd">±1.1</span></td><td class="second">74.8<span class="sd">±1.3</span></td><td>26.1<span class="sd">±1.9</span></td></tr>
+            <tr><td>DRIM</td><td>78.7<span class="sd">±1.6</span></td><td>47.7<span class="sd">±4.0</span></td><td>69.3<span class="sd">±0.6</span></td><td>41.1<span class="sd">±1.4</span></td><td>76.2<span class="sd">±1.6</span></td><td>25.7<span class="sd">±1.8</span></td></tr>
+            <tr><td>DiCMoR†</td><td>77.3<span class="sd">±1.0</span></td><td>47.1<span class="sd">±2.5</span></td><td>70.0<span class="sd">±0.0</span></td><td>42.2<span class="sd">±0.2</span></td><td>–</td><td>–</td></tr>
+            <tr><td>FuseMoE</td><td>78.6<span class="sd">±0.6</span></td><td>47.6<span class="sd">±2.1</span></td><td class="second">70.5<span class="sd">±0.4</span></td><td class="second">42.5<span class="sd">±0.3</span></td><td>75.4<span class="sd">±2.1</span></td><td class="second">27.7<span class="sd">±0.5</span></td></tr>
+            <tr><td>Flex-MoE</td><td>79.6<span class="sd">±1.2</span></td><td class="second">48.5<span class="sd">±2.8</span></td><td>69.5<span class="sd">±0.7</span></td><td>40.2<span class="sd">±0.7</span></td><td>75.7<span class="sd">±1.8</span></td><td>26.8<span class="sd">±3.7</span></td></tr>
+            <tr><td>SimMLM</td><td>78.6<span class="sd">±1.2</span></td><td>46.9<span class="sd">±1.5</span></td><td>64.8<span class="sd">±0.5</span></td><td>34.7<span class="sd">±1.2</span></td><td>88.8<span class="sd">±5.9</span></td><td>16.0<span class="sd">±6.0</span></td></tr>
+            <tr><td>Robult</td><td>78.5<span class="sd">±2.3</span></td><td>44.5<span class="sd">±2.9</span></td><td>67.6<span class="sd">±0.5</span></td><td>38.2<span class="sd">±0.8</span></td><td>76.7<span class="sd">±0.8</span></td><td>20.7<span class="sd">±4.7</span></td></tr>
+            <tr><td>MMVM-VAE</td><td class="second">79.8<span class="sd">±0.3</span></td><td>47.8<span class="sd">±0.5</span></td><td>68.9<span class="sd">±0.7</span></td><td>38.0<span class="sd">±1.0</span></td><td>78.1<span class="sd">±0.2</span></td><td>23.5<span class="sd">±0.8</span></td></tr>
+            <tr class="sep"><td colspan="7">Cross-modal representation learning</td></tr>
+            <tr><td>M3-JEPA</td><td>76.4<span class="sd">±2.2</span></td><td>43.7<span class="sd">±2.4</span></td><td>64.2<span class="sd">±0.4</span></td><td>34.2<span class="sd">±0.8</span></td><td>83.5<span class="sd">±1.1</span></td><td>17.2<span class="sd">±3.3</span></td></tr>
+            <tr class="ours"><td>CEPA (ours)</td><td class="best">81.1<span class="sd">±0.6</span></td><td class="best">50.6<span class="sd">±2.0</span></td><td class="best">70.8<span class="sd">±0.3</span></td><td class="best">42.8<span class="sd">±0.4</span></td><td class="best">72.9<span class="sd">±0.7</span></td><td class="best">30.2<span class="sd">±3.6</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <h3 style="margin-top:1rem">Ablations on mortality (50% missing)</h3>
+        <div class="tables-2">
+          <div>
+            <p class="tcap"><b>Loss components.</b> Adding \(\mathcal{L}_{\text{CF}}\) gives +1.5 AUROC, against +0.7 from \(\mathcal{L}_{\text{cross}}\).</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>\(\mathcal{L}_{\text{obs}}\)</th><th>\(\mathcal{L}_{\text{cross}}\)</th><th>\(\mathcal{L}_{\text{CF}}\)</th><th>AUROC</th><th>AUPRC</th></tr></thead>
+                <tbody>
+                  <tr><td class="check">✓</td><td class="cross">–</td><td class="cross">–</td><td>78.8<span class="sd">±0.8</span></td><td>43.7<span class="sd">±1.3</span></td></tr>
+                  <tr><td class="check">✓</td><td class="check">✓</td><td class="cross">–</td><td>79.5<span class="sd">±0.7</span></td><td>46.2<span class="sd">±1.5</span></td></tr>
+                  <tr><td class="check">✓</td><td class="cross">–</td><td class="check">✓</td><td>80.3<span class="sd">±0.9</span></td><td>48.1<span class="sd">±1.8</span></td></tr>
+                  <tr><td class="cross">–</td><td class="check">✓</td><td class="check">✓</td><td>80.5<span class="sd">±0.7</span></td><td>48.8<span class="sd">±1.6</span></td></tr>
+                  <tr class="ours"><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="best">81.1<span class="sd">±0.6</span></td><td class="best">50.6<span class="sd">±2.0</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <p class="tcap"><b>Masking strategy.</b> Learned cross-modal masking is best, and both EMA and cross-modal conditioning matter.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Masking</th><th>AUROC</th><th>AUPRC</th></tr></thead>
+                <tbody>
+                  <tr><td>No masking</td><td>79.2<span class="sd">±0.9</span></td><td>45.3<span class="sd">±1.6</span></td></tr>
+                  <tr><td>Random</td><td>79.6<span class="sd">±0.8</span></td><td>46.5<span class="sd">±1.5</span></td></tr>
+                  <tr><td>Block</td><td>79.9<span class="sd">±0.7</span></td><td>47.2<span class="sd">±1.4</span></td></tr>
+                  <tr><td>Learned (no EMA)</td><td>79.5<span class="sd">±1.0</span></td><td>46.0<span class="sd">±1.5</span></td></tr>
+                  <tr><td>Learned (no cross-modal)</td><td>80.6<span class="sd">±0.8</span></td><td>48.8<span class="sd">±1.4</span></td></tr>
+                  <tr class="ours"><td>Cross-modal (ours)</td><td class="best">81.1<span class="sd">±0.6</span></td><td class="best">50.6<span class="sd">±2.0</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin-top:1rem">Beyond clinical data: CMU-MOSEI</h3>
+        <div class="tables-2">
+          <p class="prose">Multimodal sentiment analysis with language, audio and vision. Scores average the seven observed-modality subsets (Avg7) over five seeds. CEPA has the best Acc-2 and F1 against seven missing-modality methods.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Method</th><th>Avg7 Acc-2 ↑</th><th>Avg7 F1 ↑</th></tr></thead>
+              <tbody>
+                <tr><td>COMPLETER</td><td>74.3<span class="sd">±0.9</span></td><td>73.7<span class="sd">±0.8</span></td></tr>
+                <tr><td>DiCMoR</td><td>77.0<span class="sd">±0.4</span></td><td>76.1<span class="sd">±1.4</span></td></tr>
+                <tr><td>IMDer</td><td>75.8<span class="sd">±0.9</span></td><td>75.2<span class="sd">±0.7</span></td></tr>
+                <tr><td>MoMKE</td><td class="second">78.2<span class="sd">±0.3</span></td><td class="second">77.6<span class="sd">±0.3</span></td></tr>
+                <tr><td>MMVM-VAE</td><td>78.1<span class="sd">±0.2</span></td><td>76.9<span class="sd">±0.3</span></td></tr>
+                <tr><td>SimMLM</td><td>78.0<span class="sd">±0.3</span></td><td class="second">77.6<span class="sd">±0.8</span></td></tr>
+                <tr><td>CMAD</td><td class="second">78.2<span class="sd">±0.4</span></td><td>77.5<span class="sd">±0.6</span></td></tr>
+                <tr class="ours"><td>CEPA (ours)</td><td class="best">78.7<span class="sd">±0.3</span></td><td class="best">78.1<span class="sd">±0.5</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="band" id="bibtex" style="margin-top:3rem">
+  <div class="wrap bib">
+    <div class="bib-head">
+      <h2 style="margin:0">BibTeX</h2>
+      <button class="copy" id="copy-bib" type="button">Copy</button>
+    </div>
+<pre class="bibtex" id="bib-text">@inproceedings{choi2026cepa,
+  title     = {Context-Aware Generative Imputation for Robust Multimodal
+               Learning in Missing Modality Scenarios},
+  author    = {Choi, Jungwon and Lee, Juho},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2026}
+}</pre>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap"><a href="../">Jungwon Choi</a> · Kim Jaechul Graduate School of AI, KAIST · Code at <a href="https://github.com/jungwon-choi/CEPA">github.com/jungwon-choi/CEPA</a></div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById("copy-bib");
+    var pre = document.getElementById("bib-text");
+    btn.addEventListener("click", function () {
+      var text = pre.textContent;
+      var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1600); };
+      var fallback = function () {
+        var r = document.createRange(); r.selectNodeContents(pre);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        btn.textContent = "Selected, press Ctrl/Cmd+C";
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+    });
+    document.querySelectorAll('.btn[aria-disabled="true"]').forEach(function (a) {
+      a.addEventListener("click", function (e) { e.preventDefault(); });
+    });
+  })();
+</script>
+</body>
+</html>
