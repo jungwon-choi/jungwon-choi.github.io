@@ -104,7 +104,7 @@
   .eyebrow { font-family: var(--font-display); font-weight: 600; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
   h2 { font-size: clamp(1.5rem, 2.8vw, 2rem); line-height: 1.2; margin-bottom: 1rem; }
   h3 { font-size: 1.25rem; line-height: 1.3; margin-bottom: 0.5rem; }
-  .stack { display: grid; gap: 1.25rem; }
+  .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 
   figure { margin: 0; }
   .plate { background: var(--plate); border: 1px solid var(--plate-rule); border-radius: 10px; padding: 1rem; }
@@ -112,7 +112,7 @@
   figcaption { margin-top: 0.6rem; font-size: 0.92rem; color: var(--muted); max-width: 48rem; }
   figcaption b { color: var(--fg); }
 
-  .steps { display: grid; gap: 2.5rem; margin-top: 1.5rem; }
+  .steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; margin-top: 1.5rem; }
   .step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
   .step.flip > :first-child { order: 2; }
   .step-num { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 0.95rem; letter-spacing: 0.04em; margin-bottom: 0.25rem; }
@@ -120,7 +120,9 @@
 
   .core { border: 1px solid var(--rule); border-radius: 14px; padding: clamp(1rem, 3vw, 2rem); margin-top: 1.5rem; }
   .core-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 2rem; align-items: start; }
-  .core ol { margin: 0.75rem 0 0; padding-left: 1.25rem; display: grid; gap: 0.6rem; }
+  .core ol { margin: 0.75rem 0 0; padding-left: 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .core li { min-width: 0; }
+  mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
   .eq { overflow-x: auto; padding: 0.25rem 0; }
   .obs { color: var(--obs); font-weight: 600; }
   .imp { color: var(--imp); font-weight: 600; }
@@ -155,6 +157,34 @@
   pre.bibtex { margin: 0; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.55; }
   .copy { font-family: var(--font-display); font-weight: 600; font-size: 0.85rem; padding: 0.4rem 0.8rem; border-radius: 7px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
   footer { padding-block: 2rem 3rem; font-size: 0.88rem; color: var(--muted); }
+
+
+  /* CF matching animation */
+  .anim { border: 1px solid var(--rule); border-radius: 14px; padding: clamp(0.75rem, 2.5vw, 1.25rem); background: var(--bg); }
+  .anim-panels { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: 0.75rem; }
+  .panel { margin: 0; background: var(--plate); border: 1px solid var(--plate-rule); border-radius: 10px; padding: 0.6rem 0.6rem 0.4rem; color: #17202b; }
+  .ptitle { font-family: var(--font-display); font-weight: 600; font-size: 0.85rem; color: #3b4652; margin-bottom: 0.25rem; }
+  .panel canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; }
+  .panel.wide canvas { aspect-ratio: 5 / 4; }
+  .anim-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.9rem; }
+  .play { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; display: grid; place-items: center; }
+  .play svg { width: 1rem; height: 1rem; fill: currentColor; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .chip { font-family: var(--font-display); font-weight: 600; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 999px; border: 1px solid var(--rule); background: transparent; color: var(--muted); cursor: pointer; }
+  .chip[aria-current="step"] { border-color: var(--accent); color: var(--accent); background: var(--tint); }
+  .lcf { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .lcf b { color: var(--fg); }
+  .bar { height: 3px; background: var(--rule); border-radius: 2px; margin-top: 0.6rem; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--accent); }
+  .anim-cap { margin-top: 0.75rem; min-height: 3.2em; max-width: 52rem; }
+  .anim-cap b { font-family: var(--font-display); }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; display: inline-block; border: 1.5px solid; }
+  .dot.g { background: #d9ead3; border-color: #5b9a45; }
+  .dot.r { background: #f8cecc; border-color: #c0504d; }
+  .dot.q { background: #f8cecc; border-color: #17202b; border-width: 2.5px; }
+  @media (max-width: 760px) { .anim-panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .panel.wide { grid-column: 1 / -1; } .lcf { margin-left: 0; width: 100%; } }
 
   @media (max-width: 760px) {
     .thesis, .step, .core-grid, .props, .tables-2, .charts { grid-template-columns: minmax(0, 1fr); }
@@ -194,6 +224,37 @@
 </div>
 
 <main>
+  <section id="how">
+    <div class="wrap">
+      <div class="eyebrow">How it works</div>
+      <h2>What exactly is matched?</h2>
+      <div class="anim" id="anim">
+        <div class="anim-panels">
+          <figure class="panel"><div class="ptitle">Context space c</div><canvas id="cv-ctx" aria-label="Context vectors of samples in the batch with kernel weights from the query"></canvas></figure>
+          <figure class="panel"><div class="ptitle">Embedding space h<sup>(m)</sup></div><canvas id="cv-emb" aria-label="Observed and imputed embeddings of the missing modality"></canvas></figure>
+          <figure class="panel wide"><div class="ptitle">Characteristic functions along a<sub>1</sub>, a<sub>2</sub></div><canvas id="cv-cf" aria-label="Target and imputed characteristic function curves"></canvas></figure>
+        </div>
+        <div class="legend">
+          <span><i class="dot g"></i>modality m observed (target side)</span>
+          <span><i class="dot r"></i>modality m missing, imputed</span>
+          <span><i class="dot q"></i>query sample i</span>
+        </div>
+        <div class="anim-ctrl">
+          <button class="play" id="anim-play" type="button" aria-label="Pause animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="anim-icon" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+          <div class="chips" role="group" aria-label="Animation steps">
+            <button class="chip" type="button" data-step="0" id="chip-0">1 Find neighbours</button>
+            <button class="chip" type="button" data-step="1" id="chip-1">2 Build target</button>
+            <button class="chip" type="button" data-step="2" id="chip-2">3 Compare</button>
+            <button class="chip" type="button" data-step="3" id="chip-3">4 Train</button>
+          </div>
+          <div class="lcf">L<sub>CF</sub> = <b id="lcf-val">–</b></div>
+        </div>
+        <div class="bar"><i id="anim-bar"></i></div>
+        <p class="anim-cap" id="anim-cap" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
   <section id="abstract">
     <div class="wrap">
       <div class="eyebrow">Abstract</div>
@@ -215,7 +276,7 @@
           <div>
             <div class="step-num">Step 1 · Mask</div>
             <h3>Adaptive cross-modal masking</h3>
-            <p>An EMA copy of the predictor and a mask head score every observed token. The Top-\(K\) highest-scoring positions are replaced by placeholders, so the predictor has to infer the most informative content from the other modalities instead of copying it.</p>
+            <p>An EMA predictor and a mask head score every observed token and hide the Top-\(K\). The most informative content then has to come from the other modalities.</p>
             <p class="muted">Learned cross-modal masking reaches 81.1 AUROC on mortality, ahead of random (79.6) and block (79.9) masking.</p>
           </div>
           <figure><div class="plate"><img src="static/adaptive_masking.png" alt="Adaptive masking: EMA predictor and mask head score tokens, Top-K positions are masked" width="1400" height="805" loading="lazy"></div></figure>
@@ -225,7 +286,7 @@
           <div>
             <div class="step-num">Step 2 · Predict</div>
             <h3>Cross-modal embedding prediction</h3>
-            <p>Each observed modality is encoded, and a shared predictor \(g_\phi\) produces embeddings for every slot. \(\mathcal{L}_{\text{obs}}\) reconstructs masked observed tokens and \(\mathcal{L}_{\text{cross}}\) keeps predictions consistent across modalities. A missing modality has no target, so neither loss constrains its imputed embedding directly.</p>
+            <p>A shared predictor \(g_\phi\) fills every slot. \(\mathcal{L}_{\text{obs}}\) and \(\mathcal{L}_{\text{cross}}\) supervise the observed slots, but the missing slot has no target. \(\mathcal{L}_{\text{CF}}\) gives it one.</p>
           </div>
           <div class="prop">
             <div class="eq">\[\mathcal{L} = \mathcal{L}_{\text{task}} + \alpha\,\mathcal{L}_{\text{obs}} + \beta\,\mathcal{L}_{\text{cross}} + \gamma\,\mathcal{L}_{\text{CF}}\]</div>
@@ -416,6 +477,200 @@
       a.addEventListener("click", function (e) { e.preventDefault(); });
     });
   })();
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var G = { fill: "#d9ead3", line: "#5b9a45" }, R = { fill: "#f8cecc", line: "#c0504d" }, INK = "#17202b", MUTE = "#8a94a0", GRID = "#e6eaef";
+  var M1 = "#fff2cc", M2 = "#dae3f3";
+  // deterministic pseudo-random
+  var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  function gauss() { var u = rnd() || 1e-9, v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+  // query context and batch
+  var cq = [-0.25, 0.2], sigma = 0.45;
+  var obs = [], imp = [];
+  // observed samples: near-context cluster A and far cluster B
+  for (var k = 0; k < 7; k++) obs.push({ c: [cq[0] + 0.35 * gauss(), cq[1] + 0.3 * gauss()], h: [-0.45 + 0.22 * gauss(), 0.35 + 0.2 * gauss()] });
+  for (k = 0; k < 6; k++) obs.push({ c: [0.6 + 0.2 * gauss(), -0.55 + 0.2 * gauss()], h: [0.55 + 0.18 * gauss(), -0.45 + 0.18 * gauss()] });
+  obs.forEach(function (o) { var d = (o.c[0] - cq[0]) ** 2 + (o.c[1] - cq[1]) ** 2; o.k = Math.exp(-d / (2 * sigma * sigma)); });
+  var Z = obs.reduce(function (a, o) { return a + o.k; }, 0); obs.forEach(function (o) { o.w = o.k / Z; });
+  // imputed samples (missing modality), contexts near the query, query is index 0
+  var mean = [0, 0]; obs.forEach(function (o) { mean[0] += o.h[0] / obs.length; mean[1] += o.h[1] / obs.length; });
+  for (k = 0; k < 6; k++) {
+    var c = k === 0 ? cq.slice() : [cq[0] + 0.3 * gauss(), cq[1] + 0.28 * gauss()];
+    // target position: sample from the weighted observed distribution
+    var u = rnd(), acc = 0, pick = obs[0];
+    for (var j = 0; j < obs.length; j++) { acc += obs[j].w; if (u <= acc) { pick = obs[j]; break; } }
+    imp.push({ c: c, start: [mean[0] + 0.04 * gauss(), mean[1] + 0.04 * gauss()], goal: [pick.h[0] + 0.12 * gauss(), pick.h[1] + 0.12 * gauss()] });
+  }
+  imp.forEach(function (o) { var d = (o.c[0] - cq[0]) ** 2 + (o.c[1] - cq[1]) ** 2; o.k = Math.exp(-d / (2 * sigma * sigma)); });
+  var Zi = imp.reduce(function (a, o) { return a + o.k; }, 0); imp.forEach(function (o) { o.w = o.k / Zi; });
+
+  var dirs = [0.35, 1.95].map(function (t) { return [Math.cos(t), Math.sin(t)]; });
+  var TAU_MAX = 12, TAUK = [2.5, 5, 7.5, 10];
+
+  function cf(points, weights, a, tau) {
+    var re = 0, im = 0;
+    for (var i = 0; i < points.length; i++) { var p = tau * (a[0] * points[i][0] + a[1] * points[i][1]); re += weights[i] * Math.cos(p); im += weights[i] * Math.sin(p); }
+    return [re, im];
+  }
+  function ease(t) { t = Math.max(0, Math.min(1, t)); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+
+  // stages
+  var STEPS = [
+    { d: 4200, cap: "<b>1 Find neighbours.</b> The query <i>i</i> is missing modality m. Its context c<sub>i</sub>, pooled from the modalities it does have, is compared with the other samples in the batch. Kernel weights w<sub>ij</sub> ∝ κ(c<sub>i</sub>, c<sub>j</sub>) favour context-similar samples and are detached with stop-grad." },
+    { d: 4200, cap: "<b>2 Build a target.</b> Neighbours that <span class='obs'>observe</span> modality m carry real embeddings h<sub>j</sub>. Weighted by w<sub>ij</sub>, they define the target characteristic function φ along random projections a<sub>1</sub>, a<sub>2</sub>." },
+    { d: 4200, cap: "<b>3 Compare.</b> Early in training the <span class='imp'>imputed</span> embeddings sit near one point, so their CF φ̂ barely decays. The gaps at the sampled frequencies τ<sub>k</sub> are L<sub>CF</sub>." },
+    { d: 6200, cap: "<b>4 Train.</b> Minimising L<sub>CF</sub> spreads the imputed embeddings to match the distribution of context-similar observations, not a single point. The curves meet and L<sub>CF</sub> falls." },
+  ];
+  var HOLD = 1800, TOTAL = STEPS.reduce(function (a, s) { return a + s.d; }, 0) + HOLD;
+  var starts = []; (function () { var t = 0; STEPS.forEach(function (s) { starts.push(t); t += s.d; }); })();
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var playing = !reduce, t0 = performance.now(), offset = reduce ? starts[3] + STEPS[3].d : 0;
+
+  var cvs = ["cv-ctx", "cv-emb", "cv-cf"].map(function (id) { return document.getElementById(id); });
+  function ctxOf(cv) {
+    var r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    var c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, r.width, r.height);
+    return { c: c, W: r.width, H: r.height };
+  }
+  function circle(c, x, y, r, fill, line, lw) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.lineWidth = lw || 1.5; c.strokeStyle = line; c.stroke(); } }
+  function label(c, txt, x, y, col, size, align) { c.fillStyle = col || INK; c.font = (size || 12) + "px Inter, system-ui, sans-serif"; c.textAlign = align || "left"; c.fillText(txt, x, y); }
+
+  function drawCtx(st, p) {
+    var o = ctxOf(cvs[0]), c = o.c, W = o.W, H = o.H, pad = 14;
+    var X = function (v) { return pad + (v + 1.1) / 2.2 * (W - 2 * pad); }, Y = function (v) { return H - pad - (v + 1.1) / 2.2 * (H - 2 * pad); };
+    // kernel halo
+    var halo = st === 0 ? ease(p * 1.4) : 1;
+    var rr = sigma / 2.2 * (W - 2 * pad);
+    var grad = c.createRadialGradient(X(cq[0]), Y(cq[1]), 0, X(cq[0]), Y(cq[1]), rr * 2.2);
+    grad.addColorStop(0, "rgba(0,65,145," + (0.16 * halo) + ")"); grad.addColorStop(1, "rgba(0,65,145,0)");
+    c.fillStyle = grad; c.beginPath(); c.arc(X(cq[0]), Y(cq[1]), rr * 2.2, 0, Math.PI * 2); c.fill();
+    // links to observed neighbours
+    var grow = st === 0 ? ease((p - 0.15) * 1.6) : 1;
+    obs.forEach(function (ob) {
+      if (grow <= 0) return;
+      c.strokeStyle = "rgba(23,32,43," + (0.15 + 0.85 * Math.min(1, ob.w * 5)) + ")";
+      c.lineWidth = 0.5 + 9 * ob.w * grow;
+      c.beginPath(); c.moveTo(X(cq[0]), Y(cq[1]));
+      c.lineTo(X(cq[0]) + (X(ob.c[0]) - X(cq[0])) * grow, Y(cq[1]) + (Y(ob.c[1]) - Y(cq[1])) * grow); c.stroke();
+    });
+    obs.forEach(function (ob) { circle(c, X(ob.c[0]), Y(ob.c[1]), 5, G.fill, G.line, 1.6); });
+    imp.forEach(function (im, i) { if (i) circle(c, X(im.c[0]), Y(im.c[1]), 5, R.fill, R.line, 1.6); });
+    circle(c, X(cq[0]), Y(cq[1]), 7, R.fill, INK, 2.6);
+    label(c, "cᵢ", X(cq[0]) + 10, Y(cq[1]) - 8, INK, 13);
+    if (grow > 0.6) label(c, "wᵢⱼ  (stop-grad)", W - pad, H - 6, MUTE, 11, "right");
+  }
+
+  function impPos(st, p) {
+    var tr = st < 3 ? 0 : ease(p);
+    return imp.map(function (o) { return lerp(o.start, o.goal, tr); });
+  }
+
+  function drawEmb(st, p, ip) {
+    var o = ctxOf(cvs[1]), c = o.c, W = o.W, H = o.H, pad = 14;
+    var X = function (v) { return pad + (v + 1.1) / 2.2 * (W - 2 * pad); }, Y = function (v) { return H - pad - (v + 1.1) / 2.2 * (H - 2 * pad); };
+    // projection axes
+    if (st >= 1) {
+      dirs.forEach(function (a, l) {
+        c.strokeStyle = "rgba(23,32,43,0.35)"; c.lineWidth = 1; c.setLineDash([4, 4]);
+        c.beginPath(); c.moveTo(X(-a[0] * 1.05), Y(-a[1] * 1.05)); c.lineTo(X(a[0] * 1.05), Y(a[1] * 1.05)); c.stroke(); c.setLineDash([]);
+        label(c, "a" + (l ? "₂" : "₁"), X(a[0] * 1.05) + (a[0] > 0 ? 4 : -14), Y(a[1] * 1.05) + 4, MUTE, 12);
+      });
+    }
+    var show = st === 0 ? 0.35 : 1;
+    obs.forEach(function (ob) {
+      var r = st >= 1 ? 3 + 20 * Math.sqrt(ob.w) * (st === 1 ? ease(p * 1.5) : 1) : 4;
+      c.globalAlpha = st >= 1 ? 0.35 + 0.65 * Math.min(1, ob.w * 6) : show;
+      circle(c, X(ob.h[0]), Y(ob.h[1]), Math.max(3, r), G.fill, G.line, 1.4);
+    });
+    c.globalAlpha = 1;
+    var ia = st < 2 ? 0.25 : (st === 2 ? ease(p * 2) : 1);
+    c.globalAlpha = Math.max(0.15, ia);
+    ip.forEach(function (q, i) { circle(c, X(q[0]), Y(q[1]), i ? 5 : 7, R.fill, i ? R.line : INK, i ? 1.6 : 2.6); });
+    c.globalAlpha = 1;
+    if (st >= 2) label(c, st === 3 && p > 0.6 ? "matched to neighbours" : "imputed: near one point", W - pad, H - 6, MUTE, 11, "right");
+  }
+
+  function lossAt(ip) {
+    var L = 0, n = 0, wi = imp.map(function (o) { return o.w; });
+    dirs.forEach(function (a) {
+      TAUK.forEach(function (tau) {
+        var A = cf(obs.map(function (o) { return o.h; }), obs.map(function (o) { return o.w; }), a, tau), B = cf(ip, wi, a, tau);
+        L += (A[0] - B[0]) ** 2 + (A[1] - B[1]) ** 2; n++;
+      });
+    });
+    return L / n;
+  }
+
+  function drawCF(st, p, ip) {
+    var o = ctxOf(cvs[2]), c = o.c, W = o.W, H = o.H, padL = 26, padR = 22, padT = 8, padB = 22;
+    var rows = 2, rh = (H - padT - padB) / rows;
+    var hs = obs.map(function (o) { return o.h; }), ws = obs.map(function (o) { return o.w; }), wi = imp.map(function (o) { return o.w; });
+    var tx = function (t) { return padL + t / TAU_MAX * (W - padL - padR); };
+    dirs.forEach(function (a, l) {
+      var y0 = padT + l * rh, mid = y0 + rh / 2, amp = rh * 0.42;
+      var ty = function (v) { return mid - v * amp; };
+      c.strokeStyle = GRID; c.lineWidth = 1; c.beginPath(); c.moveTo(padL, mid); c.lineTo(W - padR, mid); c.stroke();
+      label(c, "a" + (l ? "₂" : "₁"), W - padR + 5, mid + 4, MUTE, 12);
+      label(c, "1", padL - 6, ty(1) + 4, MUTE, 10, "right"); label(c, "0", padL - 6, mid + 4, MUTE, 10, "right");
+      var gReach = st === 0 ? 0 : (st === 1 ? ease(p * 1.3) : 1);
+      var rReach = st < 2 ? 0 : (st === 2 ? ease(p * 1.6) : 1);
+      function curve(pts, wts, col, reach, lw) {
+        if (reach <= 0) return;
+        c.strokeStyle = col; c.lineWidth = lw; c.beginPath();
+        var N = 160;
+        for (var i = 0; i <= N * reach; i++) { var t = i / N * TAU_MAX, v = cf(pts, wts, a, t)[0]; if (i === 0) c.moveTo(tx(t), ty(v)); else c.lineTo(tx(t), ty(v)); }
+        c.stroke();
+      }
+      curve(hs, ws, G.line, gReach, 2.4);
+      curve(ip, wi, R.line, rReach, 2.4);
+      if (st >= 2 && rReach > 0.95) {
+        TAUK.forEach(function (tau) {
+          var A = cf(hs, ws, a, tau)[0], B = cf(ip, wi, a, tau)[0];
+          c.strokeStyle = "#333333"; c.lineWidth = 2.2; c.beginPath(); c.moveTo(tx(tau), ty(A)); c.lineTo(tx(tau), ty(B)); c.stroke();
+        });
+      }
+    });
+    TAUK.forEach(function (tau, k) { label(c, "τ" + "₁₂₃₄"[k], tx(tau), H - 6, MUTE, 11, "center"); });
+  }
+
+  var cap = document.getElementById("anim-cap"), bar = document.getElementById("anim-bar"), lcf = document.getElementById("lcf-val");
+  var chips = [0, 1, 2, 3].map(function (i) { return document.getElementById("chip-" + i); });
+  var lastStep = -1;
+  function stateAt(t) {
+    for (var i = STEPS.length - 1; i >= 0; i--) if (t >= starts[i]) return { st: i, p: Math.min(1, (t - starts[i]) / STEPS[i].d) };
+    return { st: 0, p: 0 };
+  }
+  function render(t) {
+    var s = stateAt(t), ip = impPos(s.st, s.p);
+    drawCtx(s.st, s.p); drawEmb(s.st, s.p, ip); drawCF(s.st, s.p, ip);
+    if (s.st !== lastStep) { cap.innerHTML = STEPS[s.st].cap; chips.forEach(function (ch, i) { if (i === s.st) ch.setAttribute("aria-current", "step"); else ch.removeAttribute("aria-current"); }); lastStep = s.st; }
+    bar.style.width = (Math.min(1, t / (TOTAL - HOLD)) * 100).toFixed(1) + "%";
+    lcf.textContent = s.st >= 2 ? lossAt(ip).toFixed(3) : "–";
+  }
+  function now() { return playing ? (performance.now() - t0 + offset) % TOTAL : offset; }
+  function frame() { render(now()); requestAnimationFrame(frame); }
+
+  var btn = document.getElementById("anim-play"), icon = document.getElementById("anim-icon");
+  function setPlaying(v) {
+    if (v === playing) return;
+    if (v) { t0 = performance.now(); } else { offset = now(); }
+    playing = v;
+    icon.setAttribute("d", v ? "M6 5h4v14H6zM14 5h4v14h-4z" : "M7 4l13 8-13 8z");
+    btn.setAttribute("aria-label", v ? "Pause animation" : "Play animation");
+  }
+  btn.addEventListener("click", function () { if (playing) { setPlaying(false); } else { if (offset >= TOTAL - HOLD) offset = 0; setPlaying(true); } });
+  chips.forEach(function (ch, i) { ch.addEventListener("click", function () { offset = i === 3 ? starts[3] + STEPS[3].d : starts[i] + STEPS[i].d * 0.999; if (playing) { offset = starts[i]; t0 = performance.now(); } lastStep = -1; }); });
+  if (reduce) { icon.setAttribute("d", "M7 4l13 8-13 8z"); btn.setAttribute("aria-label", "Play animation"); }
+  requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
