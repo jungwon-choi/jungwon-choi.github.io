@@ -208,10 +208,6 @@
   .challenge p { color: var(--muted); font-size: 0.95rem; }
   .challenge .ans { margin-top: 0.5rem; color: var(--fg); font-size: 0.95rem; }
   .challenge .ans b { color: var(--accent); }
-  .approaches { margin-top: 1rem; }
-  .approaches td:first-child { font-weight: 600; }
-  .approaches td { white-space: normal; text-align: left; }
-  .approaches td.why { color: var(--imp); }
   .duo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 1.5rem; align-items: center; }
   .note { font-size: 0.92rem; color: var(--muted); margin-top: 0.6rem; }
   @media (max-width: 760px) {
@@ -272,15 +268,19 @@
         <div class="challenge"><div class="n">1</div><h3>No ground-truth representation</h3><p>No observed target supervises the imputed representation.</p><p class="ans">→ Addressed by <b>③ context-conditional CF alignment</b>.</p></div>
         <div class="challenge"><div class="n">2</div><h3>Which tokens to mask across modalities</h3><p>Random masks ignore cross-modal correlations.</p><p class="ans">→ Addressed by <b>① adaptive cross-modal masking</b>.</p></div>
       </div>
-      <div class="table-wrap approaches">
-        <table>
-          <thead><tr><th>Existing approach</th><th>Examples</th><th>Where it falls short</th></tr></thead>
-          <tbody>
-            <tr><td>Generative imputation</td><td>ImputMAE</td><td class="why">Expensive for high-dimensional modalities, and semantic drift hurts the task</td></tr>
-            <tr><td>Feature alignment</td><td>ShaSpec, M3Care</td><td class="why">Fails when modalities carry disjoint information</td></tr>
-            <tr><td>Domain-specific architectures</td><td>MedFuse, DrFuse</td><td class="why">Task-specific biases limit transfer to new domains</td></tr>
-          </tbody>
-        </table>
+    </div>
+  </section>
+
+  <section id="pointwise">
+    <div class="wrap">
+      <div class="eyebrow">Why pointwise imputation fails</div>
+      <h2>Pointwise regression learns the conditional mean</h2>
+      <div class="duo">
+        <figure><div class="plate"><img src="static/point_vs_dist.png" alt="Pointwise MSE collapses imputations to the mean of plausible embeddings, distribution matching keeps the spread" width="1245" height="576" loading="lazy"></div></figure>
+        <div>
+          <p class="lead">Supervised imputation regresses each sample onto its own observed embedding (MSE). Samples with similar context have different embeddings, so the optimum is their conditional mean, and imputations collapse toward it.</p>
+          <p class="note">Left: supervised MSE with a per-sample target. Right: CEPA, whose target is the <span class="obs">distribution of observed embeddings from contextually similar samples</span>, compared through characteristic functions along random projections.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -302,7 +302,7 @@
         </div>
         <div>
           <h3>② Multi-objective representation prediction</h3>
-          <figure><div class="plate"><img src="static/two_forwards.png" alt="First forward predicts masked observed tokens and imputes the missing modality; second forward masks more observed tokens and rebuilds them from the imputation" width="1800" height="601" loading="lazy"></div>
+          <figure><div class="plate"><img src="static/forwards.svg" alt="Forward 1 imputes the missing modality and reconstructs masked observed tokens with L_obs, while the imputation is regularized by L_CF. Forward 2 masks more observed tokens, feeds the imputation back, and reconstructs them with L_cross." width="1200" height="600" loading="lazy"></div>
           <figcaption>In the first pass, \(\mathcal{L}_{\text{obs}}\) reconstructs masked observed tokens. In the second pass, a larger fraction of observed tokens is masked and reconstructed with the imputed representations, which defines the cross-modal consistency loss \(\mathcal{L}_{\text{cross}}\).</figcaption></figure>
         </div>
       </div>
@@ -311,17 +311,10 @@
 
   <section id="why-distribution">
     <div class="wrap">
-      <div class="eyebrow">③ Context-conditional distribution alignment</div>
-      <h2>Cross-modal consistency alone does not prevent collapse</h2>
-      <div class="duo">
-        <figure><div class="plate"><img src="static/point_vs_dist.png" alt="Pointwise MSE collapses imputations to the mean of plausible embeddings, distribution matching keeps the spread" width="1245" height="576" loading="lazy"></div></figure>
-        <div>
-          <p class="lead">Given an observed context, the missing-modality embedding follows a distribution rather than a single value. Pointwise objectives regress toward its conditional mean.</p>
-          <p class="note">CEPA instead aligns imputations with the <span class="obs">empirical conditional distribution of observed embeddings from contextually similar samples</span>, compared through characteristic functions along random projections.</p>
-        </div>
-      </div>
+      <div class="eyebrow">③ Context-conditional CF alignment</div>
+      <h2>Align imputations with the context-conditional distribution</h2>
   <div id="how">
-      <h3 style="margin-top:2rem">Context-conditional CF matching, step by step</h3>
+      <h3 style="margin-top:1rem">Context-conditional CF matching, step by step</h3>
       <p class="note" style="margin:-0.25rem 0 0.75rem">Illustrative 2D example with synthetic points. L<sub>CF</sub> values are computed on this example, not on the trained model.</p>
       <div class="anim" id="anim">
         <div class="anim-panels">
@@ -351,7 +344,6 @@
 
       <div class="core" id="cf">
         <div class="step-num">③ Context-conditional CF alignment</div>
-        <figure><div class="plate"><img src="static/cf_steps.png" alt="1 context and kernel weights, 2 projection onto random directions, 3 comparison of the two CFs along each direction" width="1800" height="674" loading="lazy"></div></figure>
         <div class="props">
           <div class="prop"><h3>Gradient boundedness (Proposition 1)</h3><p>Since characteristic functions lie on the unit circle, \(\|\nabla_{\widehat{\mathbf{h}}}\mathcal{L}_{\text{CF}}\|_2 \le 4\max_k|\tau_k|\) independently of the context distribution and the kernel bandwidth.</p></div>
           <div class="prop"><h3>Stop-gradient on kernel weights</h3><p>Detaching the kernel weights prevents degenerate solutions that collapse the context geometry. Across fixed bandwidths \(\sigma\in[0.1, 2.0]\), mortality AUROC varies by at most 0.8.</p></div>
@@ -409,8 +401,8 @@
       </div>
 
       <div>
-        <h3 style="margin-top:1rem">Ablations on mortality (50% missing)</h3>
-        <div class="tables-2">
+        <h3 style="margin-top:1rem">Ablation on loss components (mortality, 50% missing)</h3>
+        <div class="tables-2" style="grid-template-columns:minmax(0,1fr)">
           <div>
             <p class="tcap"><b>Loss components.</b> Adding \(\mathcal{L}_{\text{CF}}\) gives +1.5 AUROC, against +0.7 from \(\mathcal{L}_{\text{cross}}\).</p>
             <div class="table-wrap">
@@ -422,22 +414,6 @@
                   <tr><td class="check">✓</td><td class="cross">–</td><td class="check">✓</td><td>80.3<span class="sd">±0.9</span></td><td>48.1<span class="sd">±1.8</span></td></tr>
                   <tr><td class="cross">–</td><td class="check">✓</td><td class="check">✓</td><td>80.5<span class="sd">±0.7</span></td><td>48.8<span class="sd">±1.6</span></td></tr>
                   <tr class="ours"><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="best">81.1<span class="sd">±0.6</span></td><td class="best">50.6<span class="sd">±2.0</span></td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div>
-            <p class="tcap"><b>Masking strategy.</b> Learned cross-modal masking gives the best result.</p>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Masking</th><th>AUROC</th><th>AUPRC</th></tr></thead>
-                <tbody>
-                  <tr><td>No masking</td><td>79.2<span class="sd">±0.9</span></td><td>45.3<span class="sd">±1.6</span></td></tr>
-                  <tr><td>Random</td><td>79.6<span class="sd">±0.8</span></td><td>46.5<span class="sd">±1.5</span></td></tr>
-                  <tr><td>Block</td><td>79.9<span class="sd">±0.7</span></td><td>47.2<span class="sd">±1.4</span></td></tr>
-                  <tr><td>Learned (no EMA)</td><td>79.5<span class="sd">±1.0</span></td><td>46.0<span class="sd">±1.5</span></td></tr>
-                  <tr><td>Learned (no cross-modal)</td><td>80.6<span class="sd">±0.8</span></td><td>48.8<span class="sd">±1.4</span></td></tr>
-                  <tr class="ours"><td>Cross-modal (ours)</td><td class="best">81.1<span class="sd">±0.6</span></td><td class="best">50.6<span class="sd">±2.0</span></td></tr>
                 </tbody>
               </table>
             </div>
