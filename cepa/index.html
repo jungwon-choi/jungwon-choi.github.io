@@ -17,7 +17,6 @@
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" defer></script>
 <style>
-  /* Layout: one reading column (~62rem) with full-bleed tinted bands for the thesis and the BibTeX; figures sit on white plates in both themes. */
   :root {
     --bg: #ffffff;
     --fg: #17202b;
@@ -239,7 +238,7 @@
     <div class="authors"><span>Jungwon Choi</span><span>Juho Lee</span></div>
     <div class="affil">Kim Jaechul Graduate School of AI, KAIST</div>
     <nav class="links" aria-label="Paper resources">
-      <a class="btn" href="#" aria-disabled="true" title="Link will be added when the camera-ready is public">
+      <a class="btn" href="#" aria-disabled="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 3.5V8h4.5"/></svg>Paper (soon)</a>
       <a class="btn" href="https://github.com/jungwon-choi/CEPA">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code</a>
@@ -270,8 +269,8 @@
         <div class="prow"><div class="lab"><b>EHR only</b><span>imaging not available</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 26h8l4-9 6 16 4-7h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span>EHR</span></div><div class="mod off"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="36" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 10v26M24 14c-6 0-10 2-12 6M24 14c6 0 10 2 12 6M24 20c-5 0-9 2-11 5M24 20c5 0 9 2 11 5M24 26c-4 0-7 2-9 4M24 26c4 0 7 2 9 4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>X-ray · missing</span></div><div class="mod off"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4h20l8 8v32H10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 20h16M16 27h16M16 34h11" stroke="currentColor" stroke-width="3"/></svg><span>report · missing</span></div><div class="arrow">→</div><div class="model">one model</div><div class="arrow">→</div><div class="out bad">the same prediction, two inputs missing</div></div>
       </div>
       <div class="challenges">
-        <div class="challenge"><div class="n">1</div><h3>No ground-truth representation</h3><p>A missing modality has nothing to supervise its imputation.</p><p class="ans">→ <b>Match a distribution</b> built from context-similar samples.</p></div>
-        <div class="challenge"><div class="n">2</div><h3>What to mask across modalities?</h3><p>Random masks ignore cross-modal correlations.</p><p class="ans">→ <b>Adaptive masking</b> hides the most informative tokens.</p></div>
+        <div class="challenge"><div class="n">1</div><h3>No ground-truth representation</h3><p>A missing modality has nothing to supervise its imputation.</p><p class="ans">→ Addressed by <b>③ Align</b>.</p></div>
+        <div class="challenge"><div class="n">2</div><h3>What to mask across modalities?</h3><p>Random masks ignore cross-modal correlations.</p><p class="ans">→ Addressed by <b>① Mask</b>.</p></div>
       </div>
       <div class="table-wrap approaches">
         <table>
@@ -325,6 +324,7 @@
       </div>
   <div id="how">
       <h3 style="margin-top:2rem">What exactly is matched? Step through it</h3>
+      <p class="note" style="margin:-0.25rem 0 0.75rem">Toy 2D illustration with made-up points. The L<sub>CF</sub> values are computed on this example, not taken from the model.</p>
       <div class="anim" id="anim">
         <div class="anim-panels">
           <figure class="panel"><div class="ptitle">Context space c</div><canvas id="cv-ctx" aria-label="Context vectors of samples in the batch with kernel weights from the query"></canvas></figure>
@@ -429,7 +429,7 @@
             </div>
           </div>
           <div>
-            <p class="tcap"><b>Masking strategy.</b> Learned cross-modal masking is best, and both EMA and cross-modal conditioning matter.</p>
+            <p class="tcap"><b>Masking strategy.</b> Learned cross-modal masking gives the best result.</p>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Masking</th><th>AUROC</th><th>AUPRC</th></tr></thead>
@@ -565,7 +565,7 @@
   var STEPS = [
     { d: 4200, cap: "<b>1 Find neighbours.</b> The query <i>i</i> is missing modality m. Its context c<sub>i</sub>, pooled from the modalities it does have, is compared with the other samples in the batch. Kernel weights w<sub>ij</sub> ∝ κ(c<sub>i</sub>, c<sub>j</sub>) favour context-similar samples and are detached with stop-grad." },
     { d: 4200, cap: "<b>2 Build a target.</b> Neighbours that <span class='obs'>observe</span> modality m carry real embeddings h<sub>j</sub>. Weighted by w<sub>ij</sub>, they define the target characteristic function φ along random projections a<sub>1</sub>, a<sub>2</sub>." },
-    { d: 4200, cap: "<b>3 Compare.</b> Early in training the <span class='imp'>imputed</span> embeddings sit near one point, so their CF φ̂ barely decays. The gaps at the sampled frequencies τ<sub>k</sub> are L<sub>CF</sub>." },
+    { d: 4200, cap: "<b>3 Compare.</b> In this example the <span class='imp'>imputed</span> embeddings start near one point, so their CF φ̂ barely decays. The gaps at the sampled frequencies τ<sub>k</sub> are L<sub>CF</sub>." },
     { d: 6200, cap: "<b>4 Train.</b> Minimising L<sub>CF</sub> spreads the imputed embeddings to match the distribution of context-similar observations, not a single point. The curves meet and L<sub>CF</sub> falls." },
   ];
   var HOLD = 1800, TOTAL = STEPS.reduce(function (a, s) { return a + s.d; }, 0) + HOLD;
