@@ -234,8 +234,6 @@
     <div class="authors"><span>Jungwon Choi</span><span>Juho Lee</span></div>
     <div class="affil">Kim Jaechul Graduate School of AI, KAIST</div>
     <nav class="links" aria-label="Paper resources">
-      <a class="btn" href="#" aria-disabled="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 3.5V8h4.5"/></svg>Paper (soon)</a>
       <a class="btn" href="https://github.com/jungwon-choi/CEPA">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code</a>
       <a class="btn ghost" href="#bibtex">BibTeX</a>
@@ -265,8 +263,8 @@
         <div class="prow"><div class="lab"><b>Missing modality</b><span>radiology report unavailable</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 26h8l4-9 6 16 4-7h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span>EHR</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="36" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 10v26M24 14c-6 0-10 2-12 6M24 14c6 0 10 2 12 6M24 20c-5 0-9 2-11 5M24 20c5 0 9 2 11 5M24 26c-4 0-7 2-9 4M24 26c4 0 7 2 9 4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>CXR</span></div><div class="mod off"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4h20l8 8v32H10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 20h16M16 27h16M16 34h11" stroke="currentColor" stroke-width="3"/></svg><span>report · missing</span></div><div class="arrow">→</div><div class="model">multimodal model</div><div class="arrow">→</div><div class="out bad">prediction with a missing modality</div></div>
       </div>
       <div class="challenges">
-        <div class="challenge"><div class="n">1</div><h3>Absence of targets for missing modalities</h3><p>No ground-truth representation is available for a missing modality.</p><p class="ans">→ Addressed by <b>③ context-conditional CF alignment</b>.</p></div>
-        <div class="challenge"><div class="n">2</div><h3>Random masks ignore cross-modal correlations</h3><p>Modalities share semantic content, so masks can be guided by the other modalities.</p><p class="ans">→ Addressed by <b>① adaptive cross-modal masking</b>.</p></div>
+        <div class="challenge"><div class="n">1</div><h3>Absence of targets for missing modalities</h3><p>No ground-truth representation is available for a missing modality.</p></div>
+        <div class="challenge"><div class="n">2</div><h3>Random masks ignore cross-modal correlations</h3><p>Modalities share semantic content, so masks can be guided by the other modalities.</p></div>
       </div>
     </div>
   </section>
@@ -276,7 +274,7 @@
       <div class="eyebrow">Pointwise reconstruction</div>
       <h2>Pointwise reconstruction is ill-posed for missing modalities</h2>
       <div class="duo">
-        <figure><div class="plate"><img src="static/point_vs_dist.png" alt="Pointwise MSE collapses imputations to the mean of plausible embeddings, distribution matching keeps the spread" width="1245" height="576" loading="lazy"></div></figure>
+        <figure><div class="plate"><img src="static/point_vs_dist.png" alt="Pointwise (MSE) target versus the distribution of observed embeddings from contextually similar samples" width="1245" height="576" loading="lazy"></div></figure>
         <div>
           <p class="lead">For a truly missing modality, no uniquely identifiable ground-truth representation exists. A pointwise (MSE) objective regresses toward a single representation and can lead to representation collapse.</p>
           <p class="note">Left: pointwise (MSE) target. Right: CEPA, whose target is the <span class="obs">distribution of observed embeddings from contextually similar samples</span>, compared through characteristic functions along random projections.</p>
@@ -290,19 +288,19 @@
       <div class="eyebrow">How CEPA works</div>
       <h2>Cross-modal Embedding Prediction and Alignment</h2>
       <figure>
-        <div class="plate"><img src="static/method_flow.png" alt="Encoders embed EHR and CXR, a predictor fills the missing text slot from learnable tokens, trained with L_obs, L_cross, L_CF and the task loss" width="1800" height="596"></div>
+        <div class="plate"><img src="static/method_flow.png" alt="CEPA overview: modality encoders, adaptive masking, the representation predictor with learnable tokens for the missing modality, and the objectives L_obs, L_cross, L_CF and L_task" width="1800" height="596"></div>
         <figcaption>Observed modalities are encoded and adaptively masked. The representation predictor \(g_\phi\) imputes the masked tokens and the missing modality from learnable tokens \(U^{(3)}\). Training combines \(\mathcal{L}_{\text{obs}}\), \(\mathcal{L}_{\text{cross}}\), \(\mathcal{L}_{\text{CF}}\) and the task loss.</figcaption>
       </figure>
 
       <div class="steps">
         <div>
           <h3>① Adaptive cross-modal masking</h3>
-          <figure><div class="plate"><img src="static/masking_steps.png" alt="Step 1 scores tokens with an EMA predictor and mask head, step 2 hides the Top-K in the input and re-encodes" width="1800" height="493" loading="lazy"></div>
+          <figure><div class="plate"><img src="static/masking_steps.png" alt="Adaptive cross-modal masking: the EMA predictor and the mask head score observed tokens, and the Top-K positions are replaced by placeholders before the encoder" width="1800" height="493" loading="lazy"></div>
           <figcaption>The EMA predictor \(g_{\bar\phi}\) and the mask head \(h_\omega\) score every observed token, and the Top-\(K\) positions are replaced by placeholders \(V\) before the encoder. Learned cross-modal masking reaches 81.1 AUROC on mortality, against 79.6 for random and 79.9 for block masking.</figcaption></figure>
         </div>
         <div>
           <h3>② Multi-objective representation prediction</h3>
-          <figure><div class="plate"><img src="static/forwards.svg" alt="Forward 1 imputes the missing modality and reconstructs masked observed tokens with L_obs, while the imputation is regularized by L_CF. Forward 2 masks more observed tokens, feeds the imputation back, and reconstructs them with L_cross." width="1200" height="600" loading="lazy"></div>
+          <figure><div class="plate"><img src="static/forwards.svg" alt="Multi-objective representation prediction: (a) prediction for observed modalities with L_obs; (b) prediction for missing modalities through cross-modal consistency with L_cross" width="1200" height="600" loading="lazy"></div>
           <figcaption>(a) Prediction for observed modalities: \(\mathcal{L}_{\text{obs}}\) compares predictions at masked positions with ground-truth representations from unmasked data. (b) Prediction for missing modalities through cross-modal consistency: with a larger masking fraction and the predicted missing representations as input, \(\mathcal{L}_{\text{cross}}\) requires them to support reconstruction of the observed modalities.</figcaption></figure>
         </div>
       </div>
@@ -315,7 +313,7 @@
       <h2>Align imputations with the context-conditional distribution</h2>
   <div id="how">
       <h3 style="margin-top:1rem">Context-conditional CF matching, step by step</h3>
-      <p class="note" style="margin:-0.25rem 0 0.75rem">Illustrative 2D example with synthetic points. L<sub>CF</sub> values are computed on this example, not on the trained model.</p>
+      <p class="note" style="margin:-0.25rem 0 0.75rem">Illustrative 2D example.</p>
       <div class="anim" id="anim">
         <div class="anim-panels">
           <figure class="panel"><div class="ptitle">Context space c</div><canvas id="cv-ctx" aria-label="Context vectors of samples in the batch with kernel weights from the query"></canvas></figure>
@@ -343,7 +341,6 @@
 </div>
 
       <div class="core" id="cf">
-        <div class="step-num">③ Context-conditional CF alignment</div>
         <div class="props">
           <div class="prop"><h3>Gradient boundedness (Proposition 1)</h3><p>Since characteristic functions lie on the unit circle, \(\|\nabla_{\widehat{\mathbf{h}}}\mathcal{L}_{\text{CF}}\|_2 \le 4\max_k|\tau_k|\) independently of the context distribution and the kernel bandwidth.</p></div>
           <div class="prop"><h3>Stop-gradient on kernel weights</h3><p>Detaching the kernel weights prevents degenerate solutions that collapse the context geometry.</p></div>
@@ -358,7 +355,7 @@
       <h2>CF alignment yields the most coherent decision boundaries</h2>
       <figure>
         <div class="plate"><img src="static/synthetic.png" alt="Decision boundaries for Zero, Mean, Learned, MSE, EP, MMD and CF fills with 1, 2, 4 and 8 observed modalities on a ring-structured latent space" width="1800" height="1022" loading="lazy"></div>
-        <figcaption>Ring-structured latent data with 12 projected modalities. Decision boundaries across fill strategies with \(M\in\{1,2,4,8\}\) observed modalities. CF (Ours) yields the most coherent boundaries.</figcaption>
+        <figcaption>Ring-structured latent data with 12 projected modalities. Decision boundaries across fill strategies with \(M\in\{1,2,4,8\}\) observed modalities.</figcaption>
       </figure>
       <div class="duo" style="margin-top:1.5rem; grid-template-columns: minmax(0,0.7fr) minmax(0,1.3fr)">
         <figure><div class="plate"><img src="static/chart_diag.png" alt="Representation variance 0.466 to 0.540 and diversity 0.488 to 0.568 with L_CF" width="800" height="759" loading="lazy"></div></figure>
@@ -407,7 +404,7 @@
         <h3 style="margin-top:1rem">Ablation on loss components (mortality, 50% missing)</h3>
         <div class="tables-2" style="grid-template-columns:minmax(0,1fr)">
           <div>
-            <p class="tcap"><b>Loss components.</b> Adding \(\mathcal{L}_{\text{CF}}\) gives +1.5 AUROC, against +0.7 from \(\mathcal{L}_{\text{cross}}\).</p>
+            <p class="tcap">Adding \(\mathcal{L}_{\text{CF}}\) gives +1.5 AUROC, against +0.7 from \(\mathcal{L}_{\text{cross}}\).</p>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>\(\mathcal{L}_{\text{obs}}\)</th><th>\(\mathcal{L}_{\text{cross}}\)</th><th>\(\mathcal{L}_{\text{CF}}\)</th><th>AUROC</th><th>AUPRC</th></tr></thead>
