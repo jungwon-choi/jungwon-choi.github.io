@@ -356,7 +356,7 @@
 
       <div class="core" id="cf">
         <div class="props">
-          <div class="prop"><h3>1 Context aggregation</h3><p>Pooled embeddings \(\mathbf{h}^{(m)}=\Phi^{(m)}(\mathbf{Z}^{(m)})\) of the observed modalities are summarized by a set encoder with a learnable query, \(\mathbf{c}=\Psi(\mathbf{q},\{\mathbf{h}^{(m)}\}_{m\in\mathcal{O}})\). Kernel weights \(w_{ij}\propto\kappa(\mathbf{c}_i,\mathbf{c}_j)\) use stop-gradient.</p></div>
+          <div class="prop"><h3>1 Context aggregation</h3><p>Pooled embeddings \(\mathbf{h}^{(m)}=\Phi^{(m)}(\mathbf{Z}^{(m)})\) of the observed modalities are summarized by a set encoder with a learnable query, \(\mathbf{c}=\Psi(\mathbf{q},\{\mathbf{h}^{(m)}\}_{m\in\mathcal{O}})\). Kernel weights \(w_{ij}\propto\kappa(\mathbf{c}_i,\mathbf{c}_j)\) weight the neighbors.</p></div>
           <div class="prop"><h3>2 Context-aware empirical target</h3><p>Samples that observe modality \(m\) give the conditional characteristic function \(\varphi_{\mathbf{c}_i}\) as the empirical target for a query sample \(i\) that misses it.</p></div>
         </div>
         <div class="prop" style="margin-top:1rem"><h3>3 Cross-modal CF matching</h3><p>The characteristic function of the imputed embeddings \(\widehat{\varphi}_{\mathbf{c}_i}\) is aligned to the target along random projections:</p>
@@ -557,7 +557,7 @@
 
   // stages
   var STEPS = [
-    { d: 4200, cap: "<b>1 Context aggregation.</b> Query <i>i</i> lacks modality m. Its context c<sub>i</sub> aggregates the observed modalities, and Gaussian kernel weights w<sub>ij</sub> ∝ κ(c<sub>i</sub>, c<sub>j</sub>) over the minibatch emphasize contextually similar samples. The weights are detached by stop-gradient." },
+    { d: 4200, cap: "<b>1 Context aggregation.</b> Query <i>i</i> lacks modality m. Its context c<sub>i</sub> aggregates the observed modalities, and Gaussian kernel weights w<sub>ij</sub> ∝ κ(c<sub>i</sub>, c<sub>j</sub>) over the minibatch emphasize contextually similar samples." },
     { d: 4200, cap: "<b>2 Context-aware empirical target.</b> Samples that <span class='obs'>observe</span> modality m provide embeddings h<sub>j</sub>. Their kernel-weighted Nadaraya–Watson estimate defines the conditional characteristic function φ along random projections a<sub>1</sub>, a<sub>2</sub>." },
     { d: 4200, cap: "<b>3 Cross-modal CF matching.</b> The same estimate over <span class='imp'>imputed</span> embeddings gives φ̂. Here the imputations are initially concentrated near a single point, so φ̂ deviates from φ. The squared discrepancies at the sampled frequencies τ<sub>k</sub> define L<sub>CF</sub>." },
     { d: 6200, cap: "<b>4 Minimizing L<sub>CF</sub>.</b> Minimizing L<sub>CF</sub> moves the imputed embeddings toward the conditional distribution of observed embeddings rather than a single point, and φ̂ converges to φ." },
@@ -601,7 +601,7 @@
     imp.forEach(function (im, i) { if (i) circle(c, X(im.c[0]), Y(im.c[1]), 5, R.fill, R.line, 1.6); });
     circle(c, X(cq[0]), Y(cq[1]), 7, R.fill, INK, 2.6);
     label(c, "cᵢ", X(cq[0]) + 10, Y(cq[1]) - 8, INK, 13);
-    if (grow > 0.6) label(c, "wᵢⱼ  (stop-grad)", W - pad, H - 6, MUTE, 11, "right");
+    if (grow > 0.6) label(c, "wᵢⱼ", W - pad, H - 6, MUTE, 11, "right");
   }
 
   function impPos(st, p) {
