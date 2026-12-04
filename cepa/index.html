@@ -97,6 +97,8 @@
   .thesis ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
   .thesis li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0.5rem; font-size: 0.98rem; }
   .thesis li b { font-family: var(--font-display); }
+  .thesis li.hero-item { background: var(--bg); border: 1px solid var(--accent); border-radius: 10px; padding: 0.6rem 0.7rem; margin-left: -0.7rem; }
+  .thesis li.hero-item b { color: var(--accent); }
   .thesis .k { font-family: var(--font-display); font-weight: 700; color: var(--accent); }
 
   /* sections */
@@ -250,9 +252,9 @@
   <div class="wrap thesis">
     <blockquote>A missing modality has no target. Instead of regressing the <span class="imp">imputed</span> embedding to a point, CEPA matches it to the <span class="obs">conditional distribution of observed neighbours</span>.</blockquote>
     <ul>
-      <li><span class="k">1</span><span><b>Latent imputation.</b> Predict the missing embedding from the observed ones, with no raw-input synthesis.</span></li>
-      <li><span class="k">2</span><span><b>Context-conditional CF alignment.</b> Match imputed embeddings to context-similar observations in the characteristic-function domain.</span></li>
-      <li><span class="k">3</span><span><b>MIMIC and CMU-MOSEI.</b> Comparable or better than 11 baselines on three clinical tasks and a sentiment benchmark.</span></li>
+      <li><span class="k">1</span><span><b>Mask.</b> Adaptive masking hides the most informative observed tokens.</span></li>
+      <li><span class="k">2</span><span><b>Predict.</b> A predictor fills hidden tokens and the missing modality in latent space.</span></li>
+      <li class="hero-item"><span class="k">3</span><span><b>Align.</b> Context-conditional CF alignment matches imputations to the distribution of similar observed samples, mitigating collapse.</span></li>
     </ul>
   </div>
 </div>
@@ -287,7 +289,7 @@
   <section id="method">
     <div class="wrap">
       <div class="eyebrow">How CEPA works</div>
-      <h2>Predict missing representations from the observed ones</h2>
+      <h2>Mask, predict, then align</h2>
       <figure>
         <div class="plate"><img src="static/method_flow.png" alt="Encoders embed EHR and CXR, a predictor fills the missing text slot from learnable tokens, trained with L_obs, L_cross, L_CF and the task loss" width="1800" height="596"></div>
         <figcaption>Observed modalities are encoded and partly masked. A shared predictor fills every slot, including the missing one from learnable tokens \(U^{(3)}\). Each slot gets its own signal: \(\mathcal{L}_{\text{obs}}\), \(\mathcal{L}_{\text{cross}}\), and \(\mathcal{L}_{\text{CF}}\) for the missing one.</figcaption>
@@ -295,13 +297,13 @@
 
       <div class="steps">
         <div>
-          <div class="step-num">Adaptive masking</div>
+          <div class="step-num">① Mask · adaptive masking</div>
           <h3>Hide what matters, so the model must look across modalities</h3>
           <figure><div class="plate"><img src="static/masking_steps.png" alt="Step 1 scores tokens with an EMA predictor and mask head, step 2 hides the Top-K in the input and re-encodes" width="1800" height="493" loading="lazy"></div>
           <figcaption>An EMA predictor and a mask head score each observed token. The Top-\(K\) are hidden in the input and re-encoded. Learned cross-modal masking reaches 81.1 AUROC on mortality, against 79.6 for random and 79.9 for block masking.</figcaption></figure>
         </div>
         <div>
-          <div class="step-num">Two forward passes</div>
+          <div class="step-num">② Predict · two forward passes</div>
           <h3>Observed tokens have a target, the imputation is checked by rebuilding them</h3>
           <figure><div class="plate"><img src="static/two_forwards.png" alt="First forward predicts masked observed tokens and imputes the missing modality; second forward masks more observed tokens and rebuilds them from the imputation" width="1800" height="601" loading="lazy"></div>
           <figcaption>The second pass masks more of the observed tokens, so they have to be rebuilt with help from the imputation. A useful imputation must carry enough to rebuild what was observed.</figcaption></figure>
@@ -312,7 +314,7 @@
 
   <section id="why-distribution">
     <div class="wrap">
-      <div class="eyebrow">Why a distribution</div>
+      <div class="eyebrow">③ Align · why a distribution</div>
       <h2>Consistency alone can still collapse</h2>
       <div class="duo">
         <figure><div class="plate"><img src="static/point_vs_dist.png" alt="Pointwise MSE collapses imputations to the mean of plausible embeddings, distribution matching keeps the spread" width="1245" height="576" loading="lazy"></div></figure>
@@ -350,7 +352,7 @@
 </div>
 
       <div class="core" id="cf">
-        <div class="step-num">Context-conditional CF alignment</div>
+        <div class="step-num">③ Align · context-conditional CF alignment</div>
         <figure><div class="plate"><img src="static/cf_steps.png" alt="1 context and kernel weights, 2 projection onto random directions, 3 comparison of the two CFs along each direction" width="1800" height="674" loading="lazy"></div></figure>
         <div class="props">
           <div class="prop"><h3>Bounded gradient</h3><p>CF values lie on the unit circle, so \(\|\nabla_{\widehat{\mathbf{h}}}\mathcal{L}_{\text{CF}}\|_2 \le 4\max_k|\tau_k|\) for any context distribution or bandwidth.</p></div>
