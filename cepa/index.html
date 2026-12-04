@@ -190,7 +190,7 @@
   /* story sections */
   .lead { font-size: 1.15rem; max-width: 46rem; }
   .problem { display: grid; gap: 0.75rem; margin-top: 1.25rem; }
-  .prow { display: grid; grid-template-columns: 9.5rem repeat(3, 4.2rem) 1.5rem 6.5rem 1.5rem minmax(0, 1fr); align-items: center; gap: 0.6rem; background: var(--tint); border-radius: 10px; padding: 0.8rem 1rem; }
+  .prow { display: grid; grid-template-columns: 11rem repeat(3, 4.2rem) 1.5rem 6.5rem 1.5rem minmax(0, 1fr); align-items: center; gap: 0.6rem; background: var(--tint); border-radius: 10px; padding: 0.8rem 1rem; }
   .prow .lab b { display: block; font-family: var(--font-display); }
   .prow .lab span { font-size: 0.85rem; color: var(--muted); }
   .mod { display: grid; justify-items: center; gap: 0.2rem; font-size: 0.78rem; color: var(--muted); }
@@ -249,11 +249,11 @@
 
 <div class="band">
   <div class="wrap thesis">
-    <blockquote>A missing modality has no target. Instead of regressing the <span class="imp">imputed</span> embedding to a point, CEPA matches it to the <span class="obs">conditional distribution of observed neighbours</span>.</blockquote>
+    <blockquote>Unobserved modalities lack an identifiable target. CEPA aligns <span class="imp">imputed</span> representations with the <span class="obs">context-conditional distribution of observed embeddings</span>.</blockquote>
     <ul>
-      <li><span class="k">1</span><span><b>Mask.</b> Adaptive masking hides the most informative observed tokens.</span></li>
-      <li><span class="k">2</span><span><b>Predict.</b> A predictor fills hidden tokens and the missing modality in latent space.</span></li>
-      <li class="hero-item"><span class="k">3</span><span><b>Align.</b> Context-conditional CF alignment matches imputations to the distribution of similar observed samples, mitigating collapse.</span></li>
+      <li><span class="k">1</span><span><b>Adaptive cross-modal masking.</b> Masks informative observed tokens, so the predictor must exploit cross-modal correlations.</span></li>
+      <li><span class="k">2</span><span><b>Cross-modal embedding prediction.</b> The predictor \(g_\phi\) imputes masked tokens and missing modalities in latent space.</span></li>
+      <li class="hero-item"><span class="k">3</span><span><b>Context-conditional CF alignment.</b> Regularizes imputations toward the embedding distribution of contextually similar samples, mitigating representation collapse.</span></li>
     </ul>
   </div>
 </div>
@@ -262,15 +262,15 @@
   <section id="problem">
     <div class="wrap">
       <div class="eyebrow">The problem</div>
-      <h2>A modality is often missing, and nothing records what it would have shown</h2>
-      <p class="lead">At prediction time, one input is often not there yet. A chest X-ray may be taken, but its radiology report is not finalized. One model still has to make the same prediction.</p>
+      <h2>Missing modalities leave the target representation unidentifiable</h2>
+      <p class="lead">Modalities are absent due to acquisition costs, privacy restrictions, sensor failures, or data linkage. For example, a radiology report may not be committed by the prediction time. The model must still predict from an incomplete modality set.</p>
       <div class="problem" role="img" aria-label="Two patients: one with EHR, chest X-ray and report, one whose report is missing; the same model must predict for both">
-        <div class="prow"><div class="lab"><b>All observed</b><span>EHR, X-ray and report</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 26h8l4-9 6 16 4-7h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span>EHR</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="36" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 10v26M24 14c-6 0-10 2-12 6M24 14c6 0 10 2 12 6M24 20c-5 0-9 2-11 5M24 20c5 0 9 2 11 5M24 26c-4 0-7 2-9 4M24 26c4 0 7 2 9 4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>X-ray</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4h20l8 8v32H10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 20h16M16 27h16M16 34h11" stroke="currentColor" stroke-width="3"/></svg><span>report</span></div><div class="arrow">→</div><div class="model">one model</div><div class="arrow">→</div><div class="out">mortality · phenotype · length of stay</div></div>
-        <div class="prow"><div class="lab"><b>Report missing</b><span>not finalized yet</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 26h8l4-9 6 16 4-7h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span>EHR</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="36" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 10v26M24 14c-6 0-10 2-12 6M24 14c6 0 10 2 12 6M24 20c-5 0-9 2-11 5M24 20c5 0 9 2 11 5M24 26c-4 0-7 2-9 4M24 26c4 0 7 2 9 4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>X-ray</span></div><div class="mod off"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4h20l8 8v32H10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 20h16M16 27h16M16 34h11" stroke="currentColor" stroke-width="3"/></svg><span>report · missing</span></div><div class="arrow">→</div><div class="model">one model</div><div class="arrow">→</div><div class="out bad">the same prediction, one input missing</div></div>
+        <div class="prow"><div class="lab"><b>Complete modalities</b><span>EHR, CXR, radiology report</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 26h8l4-9 6 16 4-7h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span>EHR</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="36" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 10v26M24 14c-6 0-10 2-12 6M24 14c6 0 10 2 12 6M24 20c-5 0-9 2-11 5M24 20c5 0 9 2 11 5M24 26c-4 0-7 2-9 4M24 26c4 0 7 2 9 4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>CXR</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4h20l8 8v32H10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 20h16M16 27h16M16 34h11" stroke="currentColor" stroke-width="3"/></svg><span>report</span></div><div class="arrow">→</div><div class="model">multimodal predictor</div><div class="arrow">→</div><div class="out">mortality · phenotyping · length of stay</div></div>
+        <div class="prow"><div class="lab"><b>Missing modality</b><span>radiology report unavailable</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 26h8l4-9 6 16 4-7h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span>EHR</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="36" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 10v26M24 14c-6 0-10 2-12 6M24 14c6 0 10 2 12 6M24 20c-5 0-9 2-11 5M24 20c5 0 9 2 11 5M24 26c-4 0-7 2-9 4M24 26c4 0 7 2 9 4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>CXR</span></div><div class="mod off"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4h20l8 8v32H10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 20h16M16 27h16M16 34h11" stroke="currentColor" stroke-width="3"/></svg><span>report · missing</span></div><div class="arrow">→</div><div class="model">multimodal predictor</div><div class="arrow">→</div><div class="out bad">prediction from an incomplete modality set</div></div>
       </div>
       <div class="challenges">
-        <div class="challenge"><div class="n">1</div><h3>No ground-truth representation</h3><p>A missing modality has nothing to supervise its imputation.</p><p class="ans">→ Addressed by <b>③ Align</b>.</p></div>
-        <div class="challenge"><div class="n">2</div><h3>What to mask across modalities?</h3><p>Random masks ignore cross-modal correlations.</p><p class="ans">→ Addressed by <b>① Mask</b>.</p></div>
+        <div class="challenge"><div class="n">1</div><h3>No ground-truth representation</h3><p>No observed target supervises the imputed representation.</p><p class="ans">→ Addressed by <b>③ context-conditional CF alignment</b>.</p></div>
+        <div class="challenge"><div class="n">2</div><h3>Which tokens to mask across modalities</h3><p>Random masks ignore cross-modal correlations.</p><p class="ans">→ Addressed by <b>① adaptive cross-modal masking</b>.</p></div>
       </div>
       <div class="table-wrap approaches">
         <table>
@@ -288,24 +288,22 @@
   <section id="method">
     <div class="wrap">
       <div class="eyebrow">How CEPA works</div>
-      <h2>Mask, predict, then align</h2>
+      <h2>Cross-modal Embedding Prediction and Alignment</h2>
       <figure>
         <div class="plate"><img src="static/method_flow.png" alt="Encoders embed EHR and CXR, a predictor fills the missing text slot from learnable tokens, trained with L_obs, L_cross, L_CF and the task loss" width="1800" height="596"></div>
-        <figcaption>Observed modalities are encoded and partly masked. A shared predictor fills every slot, including the missing one from learnable tokens \(U^{(3)}\). Each slot gets its own signal: \(\mathcal{L}_{\text{obs}}\), \(\mathcal{L}_{\text{cross}}\), and \(\mathcal{L}_{\text{CF}}\) for the missing one.</figcaption>
+        <figcaption>Observed modalities are encoded and adaptively masked. The representation predictor \(g_\phi\) imputes the masked tokens and the missing modality from learnable tokens \(U^{(3)}\). Training combines \(\mathcal{L}_{\text{obs}}\), \(\mathcal{L}_{\text{cross}}\), \(\mathcal{L}_{\text{CF}}\) and the task loss.</figcaption>
       </figure>
 
       <div class="steps">
         <div>
-          <div class="step-num">① Mask · adaptive masking</div>
-          <h3>Hide what matters, so the model must look across modalities</h3>
+          <h3>① Adaptive cross-modal masking</h3>
           <figure><div class="plate"><img src="static/masking_steps.png" alt="Step 1 scores tokens with an EMA predictor and mask head, step 2 hides the Top-K in the input and re-encodes" width="1800" height="493" loading="lazy"></div>
-          <figcaption>An EMA predictor and a mask head score each observed token. The Top-\(K\) are hidden in the input and re-encoded. Learned cross-modal masking reaches 81.1 AUROC on mortality, against 79.6 for random and 79.9 for block masking.</figcaption></figure>
+          <figcaption>An EMA predictor and a mask head score each observed token, and the Top-\(K\) tokens are masked in the input and re-encoded. Masking informative tokens discourages trivial solutions and forces the predictor to exploit cross-modal correlations. Learned cross-modal masking reaches 81.1 AUROC on mortality, against 79.6 for random and 79.9 for block masking.</figcaption></figure>
         </div>
         <div>
-          <div class="step-num">② Predict · two forward passes</div>
-          <h3>Observed tokens have a target, the imputation is checked by rebuilding them</h3>
+          <h3>② Multi-objective representation prediction</h3>
           <figure><div class="plate"><img src="static/two_forwards.png" alt="First forward predicts masked observed tokens and imputes the missing modality; second forward masks more observed tokens and rebuilds them from the imputation" width="1800" height="601" loading="lazy"></div>
-          <figcaption>The second pass masks more of the observed tokens, so they have to be rebuilt with help from the imputation. A useful imputation must carry enough to rebuild what was observed.</figcaption></figure>
+          <figcaption>In the first pass, \(\mathcal{L}_{\text{obs}}\) reconstructs masked observed tokens. In the second pass, a larger fraction of observed tokens is masked and reconstructed with the imputed representations, which defines the cross-modal consistency loss \(\mathcal{L}_{\text{cross}}\).</figcaption></figure>
         </div>
       </div>
     </div>
@@ -313,18 +311,18 @@
 
   <section id="why-distribution">
     <div class="wrap">
-      <div class="eyebrow">③ Align · why a distribution</div>
-      <h2>Consistency alone can still collapse</h2>
+      <div class="eyebrow">③ Context-conditional distribution alignment</div>
+      <h2>Cross-modal consistency alone does not prevent collapse</h2>
       <div class="duo">
         <figure><div class="plate"><img src="static/point_vs_dist.png" alt="Pointwise MSE collapses imputations to the mean of plausible embeddings, distribution matching keeps the spread" width="1245" height="576" loading="lazy"></div></figure>
         <div>
-          <p class="lead">Given the same EHR context, many X-ray embeddings are plausible. A point target averages them into one mean embedding.</p>
-          <p class="note">CEPA instead matches the <span class="obs">distribution of observed embeddings in similar contexts</span>, compared through characteristic functions along random 1D directions.</p>
+          <p class="lead">Given an observed context, the missing-modality embedding follows a distribution rather than a single value. Pointwise objectives regress toward its conditional mean.</p>
+          <p class="note">CEPA instead aligns imputations with the <span class="obs">empirical conditional distribution of observed embeddings from contextually similar samples</span>, compared through characteristic functions along random projections.</p>
         </div>
       </div>
   <div id="how">
-      <h3 style="margin-top:2rem">What exactly is matched? Step through it</h3>
-      <p class="note" style="margin:-0.25rem 0 0.75rem">Toy 2D illustration with made-up points. The L<sub>CF</sub> values are computed on this example, not taken from the model.</p>
+      <h3 style="margin-top:2rem">Context-conditional CF matching, step by step</h3>
+      <p class="note" style="margin:-0.25rem 0 0.75rem">Illustrative 2D example with synthetic points. L<sub>CF</sub> values are computed on this example, not on the trained model.</p>
       <div class="anim" id="anim">
         <div class="anim-panels">
           <figure class="panel"><div class="ptitle">Context space c</div><canvas id="cv-ctx" aria-label="Context vectors of samples in the batch with kernel weights from the query"></canvas></figure>
@@ -339,10 +337,10 @@
         <div class="anim-ctrl">
           <button class="play" id="anim-play" type="button" aria-label="Pause animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="anim-icon" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
           <div class="chips" role="group" aria-label="Animation steps">
-            <button class="chip" type="button" data-step="0" id="chip-0">1 Find neighbours</button>
-            <button class="chip" type="button" data-step="1" id="chip-1">2 Build target</button>
-            <button class="chip" type="button" data-step="2" id="chip-2">3 Compare</button>
-            <button class="chip" type="button" data-step="3" id="chip-3">4 Train</button>
+            <button class="chip" type="button" data-step="0" id="chip-0">1 Context aggregation</button>
+            <button class="chip" type="button" data-step="1" id="chip-1">2 Empirical target</button>
+            <button class="chip" type="button" data-step="2" id="chip-2">3 CF comparison</button>
+            <button class="chip" type="button" data-step="3" id="chip-3">4 Optimization</button>
           </div>
           <div class="lcf">L<sub>CF</sub> = <b id="lcf-val">–</b></div>
         </div>
@@ -352,11 +350,11 @@
 </div>
 
       <div class="core" id="cf">
-        <div class="step-num">③ Align · context-conditional CF alignment</div>
+        <div class="step-num">③ Context-conditional CF alignment</div>
         <figure><div class="plate"><img src="static/cf_steps.png" alt="1 context and kernel weights, 2 projection onto random directions, 3 comparison of the two CFs along each direction" width="1800" height="674" loading="lazy"></div></figure>
         <div class="props">
-          <div class="prop"><h3>Bounded gradient</h3><p>CF values lie on the unit circle, so \(\|\nabla_{\widehat{\mathbf{h}}}\mathcal{L}_{\text{CF}}\|_2 \le 4\max_k|\tau_k|\) for any context distribution or bandwidth.</p></div>
-          <div class="prop"><h3>Stop-grad keeps context diverse</h3><p>Detaching the kernel weights stops the context space from collapsing to make matching easy. Varying \(\sigma\) from 0.1 to 2.0 changes AUROC by at most 0.8.</p></div>
+          <div class="prop"><h3>Gradient boundedness (Proposition 1)</h3><p>Since characteristic functions lie on the unit circle, \(\|\nabla_{\widehat{\mathbf{h}}}\mathcal{L}_{\text{CF}}\|_2 \le 4\max_k|\tau_k|\) independently of the context distribution and the kernel bandwidth.</p></div>
+          <div class="prop"><h3>Stop-gradient on kernel weights</h3><p>Detaching the kernel weights prevents degenerate solutions that collapse the context geometry. Across fixed bandwidths \(\sigma\in[0.1, 2.0]\), mortality AUROC varies by at most 0.8.</p></div>
         </div>
       </div>
     </div>
@@ -364,15 +362,15 @@
 
   <section id="context">
     <div class="wrap">
-      <div class="eyebrow">Does context matter?</div>
-      <h2>A context-conditional target recovers the classes best</h2>
+      <div class="eyebrow">Effect of context conditioning</div>
+      <h2>Context-conditional targets yield the most coherent decision boundaries</h2>
       <figure>
         <div class="plate"><img src="static/synthetic_context.png" alt="Synthetic ring with 16 classes and 12 projected modalities; decision boundaries for MSE, MMD, CF without context and CF with context at 4 and 8 observed modalities" width="1800" height="638" loading="lazy"></div>
-        <figcaption>With few observed directions, the position on the ring is ambiguous. Conditioning the CF target on context adds 1.6 points with 4 observed modalities and 3.2 points with 8.</figcaption>
+        <figcaption>With few observed projections, the latent position on the ring is not identifiable. Conditioning the CF target on context improves accuracy by 1.6 points with 4 observed modalities and 3.2 points with 8.</figcaption>
       </figure>
       <div class="charts" style="grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); margin-top:1rem">
-        <figure><div class="plate"><img src="static/chart_reg.png" alt="Mortality AUROC across 50, 75, 90 percent missing: CF 81.1, 78.0, 76.5 above MMD and no regularizer" width="1000" height="685" loading="lazy"></div><figcaption>On MIMIC mortality, CF beats marginal MMD at every missing ratio.</figcaption></figure>
-        <figure><div class="plate"><img src="static/chart_diag.png" alt="Collapse diagnostics: variance 0.466 to 0.540 and diversity 0.488 to 0.568 with CF" width="800" height="759" loading="lazy"></div><figcaption>Imputed representations keep more variance and diversity.</figcaption></figure>
+        <figure><div class="plate"><img src="static/chart_reg.png" alt="Mortality AUROC across 50, 75, 90 percent missing: CF 81.1, 78.0, 76.5 above MMD and no regularizer" width="1000" height="685" loading="lazy"></div><figcaption>Regularization ablation on MIMIC mortality: \(\mathcal{L}_{\text{CF}}\) outperforms marginal MMD at 50%, 75% and 90% missing.</figcaption></figure>
+        <figure><div class="plate"><img src="static/chart_diag.png" alt="Collapse diagnostics: variance 0.466 to 0.540 and diversity 0.488 to 0.568 with CF" width="800" height="759" loading="lazy"></div><figcaption>Representation diagnostics: \(\mathcal{L}_{\text{CF}}\) increases the variance and diversity of imputed representations.</figcaption></figure>
       </div>
     </div>
   </section>
@@ -448,9 +446,9 @@
       </div>
 
       <div>
-        <h3 style="margin-top:1rem">Beyond clinical data: CMU-MOSEI</h3>
+        <h3 style="margin-top:1rem">Non-clinical generalization: CMU-MOSEI</h3>
         <div class="tables-2">
-          <p class="prose">Multimodal sentiment analysis with language, audio and vision. Scores average the seven observed-modality subsets (Avg7) over five seeds. CEPA has the best Acc-2 and F1 against seven missing-modality methods.</p>
+          <p class="prose">Multimodal sentiment analysis with language, audio and vision. Scores average the seven observed-modality subsets (Avg7) over five seeds. CEPA achieves the highest Avg7 Acc-2 and F1 among seven missing-modality methods.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Method</th><th>Avg7 Acc-2 ↑</th><th>Avg7 F1 ↑</th></tr></thead>
@@ -563,10 +561,10 @@
 
   // stages
   var STEPS = [
-    { d: 4200, cap: "<b>1 Find neighbours.</b> The query <i>i</i> is missing modality m. Its context c<sub>i</sub>, pooled from the modalities it does have, is compared with the other samples in the batch. Kernel weights w<sub>ij</sub> ∝ κ(c<sub>i</sub>, c<sub>j</sub>) favour context-similar samples and are detached with stop-grad." },
-    { d: 4200, cap: "<b>2 Build a target.</b> Neighbours that <span class='obs'>observe</span> modality m carry real embeddings h<sub>j</sub>. Weighted by w<sub>ij</sub>, they define the target characteristic function φ along random projections a<sub>1</sub>, a<sub>2</sub>." },
-    { d: 4200, cap: "<b>3 Compare.</b> In this example the <span class='imp'>imputed</span> embeddings start near one point, so their CF φ̂ barely decays. The gaps at the sampled frequencies τ<sub>k</sub> are L<sub>CF</sub>." },
-    { d: 6200, cap: "<b>4 Train.</b> Minimising L<sub>CF</sub> spreads the imputed embeddings to match the distribution of context-similar observations, not a single point. The curves meet and L<sub>CF</sub> falls." },
+    { d: 4200, cap: "<b>1 Context aggregation.</b> Query <i>i</i> lacks modality m. Its context c<sub>i</sub> aggregates the observed modalities, and Gaussian kernel weights w<sub>ij</sub> ∝ κ(c<sub>i</sub>, c<sub>j</sub>) over the minibatch emphasize contextually similar samples. The weights are detached by stop-gradient." },
+    { d: 4200, cap: "<b>2 Context-aware empirical target.</b> Samples that <span class='obs'>observe</span> modality m provide embeddings h<sub>j</sub>. Their kernel-weighted Nadaraya–Watson estimate defines the conditional characteristic function φ along random projections a<sub>1</sub>, a<sub>2</sub>." },
+    { d: 4200, cap: "<b>3 Cross-modal CF matching.</b> The same estimate over <span class='imp'>imputed</span> embeddings gives φ̂. Here the imputations are initially concentrated near a single point, so φ̂ deviates from φ. The squared discrepancies at the sampled frequencies τ<sub>k</sub> define L<sub>CF</sub>." },
+    { d: 6200, cap: "<b>4 Optimization.</b> Minimizing L<sub>CF</sub> moves the imputed embeddings toward the conditional distribution of observed embeddings rather than a single point, and φ̂ converges to φ." },
   ];
   var HOLD = 1800, TOTAL = STEPS.reduce(function (a, s) { return a + s.d; }, 0) + HOLD;
   var starts = []; (function () { var t = 0; STEPS.forEach(function (s) { starts.push(t); t += s.d; }); })();
@@ -637,7 +635,7 @@
     c.globalAlpha = Math.max(0.15, ia);
     ip.forEach(function (q, i) { circle(c, X(q[0]), Y(q[1]), i ? 5 : 7, R.fill, i ? R.line : INK, i ? 1.6 : 2.6); });
     c.globalAlpha = 1;
-    if (st >= 2) label(c, st === 3 && p > 0.6 ? "matched to neighbours" : "imputed: near one point", W - pad, H - 6, MUTE, 11, "right");
+    if (st >= 2) label(c, st === 3 && p > 0.6 ? "aligned with the target distribution" : "imputations concentrated", W - pad, H - 6, MUTE, 11, "right");
   }
 
   function lossAt(ip) {
