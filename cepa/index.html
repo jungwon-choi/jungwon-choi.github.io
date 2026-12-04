@@ -361,6 +361,10 @@
         </div>
         <div class="prop" style="margin-top:1rem"><h3>3 Cross-modal CF matching</h3><p>The characteristic function of the imputed embeddings \(\widehat{\varphi}_{\mathbf{c}_i}\) is aligned to the target along random projections:</p>
           <p style="overflow-x:auto">\[\mathcal{L}_{\text{CF}}=\frac{1}{|B_m^c|}\sum_{i\in B_m^c}\frac{1}{N_aN_\tau}\sum_{\ell,k}\Bigl|\varphi_{\mathbf{c}_i}(\tau_k,\mathbf{a}_\ell)-\widehat{\varphi}_{\mathbf{c}_i}(\tau_k,\mathbf{a}_\ell)\Bigr|^2\]</p></div>
+        <div class="prop" style="margin-top:1rem"><h3>Stop-gradient on kernel weights</h3>
+          <p>If gradients flow through the kernel weights, \(\mathcal{L}_{\text{CF}}\) can also be reduced by collapsing the context space: nearly uniform weights blur the target toward a batch average. In the synthetic experiment, the CF loss then drops faster while context diversity keeps falling. Detaching the weights makes \(\mathcal{L}_{\text{CF}}\) move only the imputed embeddings.</p>
+          <div class="plate" style="margin-top:0.75rem"><img src="static/context_collapse.png" alt="Synthetic training curves with and without stop-gradient: classification loss, CF matching loss, and context diversity, which keeps decreasing without stop-gradient" width="1800" height="582" loading="lazy"></div>
+        </div>
       </div>
     </div>
   </section>
