@@ -125,6 +125,9 @@
   .eq { overflow-x: auto; padding: 0.25rem 0; }
   .obs { color: var(--obs); font-weight: 600; }
   .imp { color: var(--imp); font-weight: 600; }
+  .maskfig { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+  .maskfig .lab { text-align: center; font-weight: 700; margin-bottom: 0.35rem; }
+  .maskfig .lab.r { color: #c0504d; } .maskfig .lab.b { color: #3a5fcd; }
   .props { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-top: 1.5rem; }
   .prop { background: var(--tint); border-radius: 10px; padding: 1rem 1.1rem; }
   .prop h3 { font-size: 1.05rem; }
@@ -222,9 +225,9 @@
   }
   @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
-
 </head>
 <body>
+
 <header class="hero">
   <div class="wrap">
     <span class="venue">NeurIPS 2026</span>
@@ -255,7 +258,7 @@
     <div class="wrap">
       <div class="eyebrow">The problem</div>
       <h2>Missing modalities leave the target representation unidentifiable</h2>
-      <p class="lead">Modalities are absent due to acquisition costs, privacy restrictions, sensor failures, or data linkage. The model must still predict with the remaining modalities.</p>
+      <p class="lead">Multimodal models assume all modalities are present. In practice, modalities go missing due to acquisition costs, privacy restrictions, sensor failures, or data linkage, and incomplete inputs cause severe performance degradation.</p>
       <div class="problem" role="img" aria-label="Two patients: one with EHR, chest X-ray and report, one whose report is missing; the same model must predict for both">
         <div class="prow"><div class="lab"><b>Complete modalities</b><span>EHR, CXR, radiology report</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 26h8l4-9 6 16 4-7h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span>EHR</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="36" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 10v26M24 14c-6 0-10 2-12 6M24 14c6 0 10 2 12 6M24 20c-5 0-9 2-11 5M24 20c5 0 9 2 11 5M24 26c-4 0-7 2-9 4M24 26c4 0 7 2 9 4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>CXR</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4h20l8 8v32H10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 20h16M16 27h16M16 34h11" stroke="currentColor" stroke-width="3"/></svg><span>report</span></div><div class="arrow">→</div><div class="model">multimodal model</div><div class="arrow">→</div><div class="out">mortality · phenotyping · length of stay</div></div>
         <div class="prow"><div class="lab"><b>Missing modality</b><span>radiology report unavailable</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 26h8l4-9 6 16 4-7h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span>EHR</span></div><div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="36" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 10v26M24 14c-6 0-10 2-12 6M24 14c6 0 10 2 12 6M24 20c-5 0-9 2-11 5M24 20c5 0 9 2 11 5M24 26c-4 0-7 2-9 4M24 26c4 0 7 2 9 4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>CXR</span></div><div class="mod off"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4h20l8 8v32H10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 20h16M16 27h16M16 34h11" stroke="currentColor" stroke-width="3"/></svg><span>report · missing</span></div><div class="arrow">→</div><div class="model">multimodal model</div><div class="arrow">→</div><div class="out bad">prediction with a missing modality</div></div>
@@ -294,12 +297,25 @@
         <div>
           <h3>① Adaptive cross-modal masking</h3>
           <figure><div class="plate"><img src="static/masking_steps.png" alt="Adaptive cross-modal masking: the EMA predictor and the mask head score observed tokens, and the Top-K positions are replaced by placeholders before the encoder" width="1800" height="493" loading="lazy"></div>
-          <figcaption>The EMA predictor \(g_{\bar\phi}\) and the mask head \(h_\omega\) score every observed token, and the Top-\(K\) positions are replaced by placeholders \(V\) before the encoder. Learned cross-modal masking reaches 81.1 AUROC on mortality, against 79.6 for random and 79.9 for block masking.</figcaption></figure>
+          <figcaption>The EMA predictor \(g_{\bar\phi}\) and the mask head \(h_\omega\) score every observed token, and the Top-\(K\) positions are replaced by placeholders \(V\) before the encoder.</figcaption></figure>
+          <div class="table-wrap" style="margin-top:0.75rem">
+            <table>
+              <thead><tr><th>Masking strategy (mortality, 50% missing)</th><th>AUROC ↑</th><th>AUPRC ↑</th></tr></thead>
+              <tbody>
+                <tr><td>No masking</td><td>79.2<span class="sd">±0.9</span></td><td>45.3<span class="sd">±1.6</span></td></tr>
+                <tr><td>Random</td><td>79.6<span class="sd">±0.8</span></td><td>46.5<span class="sd">±1.5</span></td></tr>
+                <tr><td>Block</td><td>79.9<span class="sd">±0.7</span></td><td>47.2<span class="sd">±1.4</span></td></tr>
+                <tr><td>Learned (no EMA)</td><td>79.5<span class="sd">±1.0</span></td><td>46.0<span class="sd">±1.5</span></td></tr>
+                <tr><td>Learned (no cross-modal)</td><td>80.6<span class="sd">±0.8</span></td><td>48.8<span class="sd">±1.4</span></td></tr>
+                <tr class="ours"><td>Cross-modal masking (ours)</td><td class="best">81.1<span class="sd">±0.6</span></td><td class="best">50.6<span class="sd">±2.0</span></td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
         <div>
-          <h3>② Multi-objective representation prediction</h3>
-          <figure><div class="plate"><img src="static/forwards.svg" alt="Multi-objective representation prediction: (a) prediction for observed modalities with L_obs; (b) prediction for missing modalities through cross-modal consistency with L_cross" width="1200" height="600" loading="lazy"></div>
-          <figcaption>(a) Prediction for observed modalities: \(\mathcal{L}_{\text{obs}}\) compares predictions at masked positions with ground-truth representations from unmasked data. (b) Prediction for missing modalities through cross-modal consistency: with a larger masking fraction and the predicted missing representations as input, \(\mathcal{L}_{\text{cross}}\) requires them to support reconstruction of the observed modalities.</figcaption></figure>
+          <h3>② Cross-modal embedding prediction</h3>
+          <figure><div class="plate"><img src="static/forwards_eq.png" alt="Cross-modal embedding prediction: (a) prediction for observed modalities with L_obs at masked positions; (b) prediction for missing modalities through cross-modal consistency with L_cross, using the predicted missing representation and a larger mask" width="2400" height="1104" loading="lazy"></div>
+          <figcaption>(a) \(\mathcal{L}_{\text{obs}}\) compares predictions at the masked positions \(\mathbf{M}^{(m)}\) of observed modalities with ground-truth representations \(\mathbf{Z}^{(m)}\) from unmasked data. The missing modality has no ground truth and is handled by \(\mathcal{L}_{\text{CF}}\) in ③. (b) The predicted missing representations \(\widehat{\mathbf{Z}}^{(m)}\) replace the learnable tokens, and a larger mask \(\mathbf{M}'^{(m)}\) on the observed inputs makes \(g_\phi\) rely on them, so \(\mathcal{L}_{\text{cross}}\) requires them to support reconstruction of the observed modalities.</figcaption></figure>
         </div>
       </div>
     </div>
@@ -340,9 +356,11 @@
 
       <div class="core" id="cf">
         <div class="props">
-          <div class="prop"><h3>Gradient boundedness (Proposition 1)</h3><p>Since characteristic functions lie on the unit circle, \(\|\nabla_{\widehat{\mathbf{h}}}\mathcal{L}_{\text{CF}}\|_2 \le 4\max_k|\tau_k|\) independently of the context distribution and the kernel bandwidth.</p></div>
-          <div class="prop"><h3>Stop-gradient on kernel weights</h3><p>Detaching the kernel weights prevents degenerate solutions that collapse the context geometry.</p></div>
+          <div class="prop"><h3>1 Context aggregation</h3><p>Pooled embeddings \(\mathbf{h}^{(m)}=\Phi^{(m)}(\mathbf{Z}^{(m)})\) of the observed modalities are summarized by a set encoder with a learnable query, \(\mathbf{c}=\Psi(\mathbf{q},\{\mathbf{h}^{(m)}\}_{m\in\mathcal{O}})\). Kernel weights \(w_{ij}\propto\kappa(\mathbf{c}_i,\mathbf{c}_j)\) use stop-gradient.</p></div>
+          <div class="prop"><h3>2 Context-aware empirical target</h3><p>Samples that observe modality \(m\) give the conditional characteristic function \(\varphi_{\mathbf{c}_i}\) as the empirical target for a query sample \(i\) that misses it.</p></div>
         </div>
+        <div class="prop" style="margin-top:1rem"><h3>3 Cross-modal CF matching</h3><p>The characteristic function of the imputed embeddings \(\widehat{\varphi}_{\mathbf{c}_i}\) is aligned to the target along random projections:</p>
+          <p style="overflow-x:auto">\[\mathcal{L}_{\text{CF}}=\frac{1}{|B_m^c|}\sum_{i\in B_m^c}\frac{1}{N_aN_\tau}\sum_{\ell,k}\Bigl|\varphi_{\mathbf{c}_i}(\tau_k,\mathbf{a}_\ell)-\widehat{\varphi}_{\mathbf{c}_i}(\tau_k,\mathbf{a}_\ell)\Bigr|^2\]</p></div>
       </div>
     </div>
   </section>
@@ -369,7 +387,7 @@
     <div class="wrap stack">
       <div>
         <div class="eyebrow">Results</div>
-        <h2>Clinical prediction results on multimodal MIMIC</h2>
+        <h2>Comparison at 50% missing on multimodal MIMIC</h2>
         <p class="tcap">EHR time-series, chest X-rays and radiology reports. Mean ± std over five runs. <b>Bold</b> is best, underline is second best. † excluded from LoS due to discrete labels.</p>
       </div>
       <div class="table-wrap">
@@ -403,11 +421,16 @@
         <div class="plate"><img src="static/fig3.png" alt="AUROC and Cohen's kappa of CEPA and 11 baselines across missing ratios from 0 to 90 percent on mortality, phenotyping and length of stay" width="3600" height="1290" loading="lazy"></div>
       </figure>
 
+      <figure>
+        <h3 style="margin:0.5rem 0">Learned cross-modal masks</h3>
+        <div class="plate"><div class="maskfig" aria-hidden="true"><div class="lab">CXR</div><div class="lab r">CEPA</div><div class="lab b">w/o cross-modal</div></div><img src="static/mask_qual.png" alt="A MIMIC test chest X-ray, the CEPA mask in red, and the mask without cross-modal conditioning in blue" width="3200" height="1020" loading="lazy"></div>
+      </figure>
+
       <div>
         <h3 style="margin-top:1rem">Ablation on loss components (mortality, 50% missing)</h3>
         <div class="tables-2" style="grid-template-columns:minmax(0,1fr)">
           <div>
-            <p class="tcap">Adding \(\mathcal{L}_{\text{CF}}\) gives +1.5 AUROC, against +0.7 from \(\mathcal{L}_{\text{cross}}\).</p>
+            <p class="tcap">\(\mathcal{L}_{\text{cross}}\) enforces semantic consistency across modalities, and \(\mathcal{L}_{\text{CF}}\) constrains the distributional geometry of imputed embeddings. The two are complementary.</p>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>\(\mathcal{L}_{\text{obs}}\)</th><th>\(\mathcal{L}_{\text{cross}}\)</th><th>\(\mathcal{L}_{\text{CF}}\)</th><th>AUROC</th><th>AUPRC</th></tr></thead>
@@ -425,9 +448,9 @@
       </div>
 
       <div>
-        <h3 style="margin-top:1rem">Multimodal sentiment prediction on CMU-MOSEI</h3>
+        <h3 style="margin-top:1rem">Generalization to CMU-MOSEI</h3>
         <div class="tables-2">
-          <p class="prose">Multimodal sentiment analysis with language, audio and vision. Scores average the seven observed-modality subsets (Avg7) over five seeds. CEPA achieves the highest Avg7 Acc-2 and F1 among seven missing-modality methods.</p>
+          <p class="prose">Language, audio and vision. Avg7 is the mean over all seven subsets of observed modalities, over five seeds. All methods use the same features, splits and missing patterns.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Method</th><th>Avg7 Acc-2 ↑</th><th>Avg7 F1 ↑</th></tr></thead>
