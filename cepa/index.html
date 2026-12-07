@@ -71,8 +71,17 @@
   .venue {
     display: inline-block; font-family: var(--font-display); font-weight: 600; font-size: 0.8rem;
     letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
-    border: 1px solid var(--accent); border-radius: 999px; padding: 0.2rem 0.75rem; margin-bottom: 1.25rem;
+    border: 1px solid var(--accent); border-radius: 999px; padding: 0.2rem 0.8rem 0.2rem 0.6rem; margin-bottom: 1.25rem;
+    display: inline-flex; align-items: center; gap: 0.45rem;
   }
+  .venue svg { width: 2.7em; height: 1.65em; flex: none; overflow: visible; }
+  @media (min-width: 761px) {
+    .venue { font-size: 0.9rem; }
+    .venue svg { width: 3.1em; height: 1.9em; }
+  }
+  .venue .sail { fill: var(--tint); stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+  .venue .wave { fill: none; stroke: #4f8fe6; stroke-width: 1.5; stroke-linecap: round; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .hero h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.12; font-weight: 700; max-width: 52rem; }
   .hero h1 .name { color: var(--accent); }
   .authors { margin-top: 1.25rem; font-size: 1.125rem; font-weight: 500; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
@@ -230,7 +239,7 @@
 
 <header class="hero">
   <div class="wrap">
-    <span class="venue">NeurIPS 2026</span>
+    <span class="venue"><svg viewBox="0 0 34 21" aria-hidden="true"><path class="sail" d="M4 14.5Q5 6 13 2.5Q11.5 9 13.5 14.5Z"/><path class="sail" d="M11 14.5Q12.5 7.5 20 5.5Q18.5 10.5 20.5 14.5Z"/><path class="sail" d="M18 14.5Q19.5 9.5 26 8.5Q25 12 27 14.5Z"/><path d="M2.5 14.5H31.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="wave" d="M4 18.5q2.5-2 5 0t5 0t5 0t5 0t5 0"/></svg>NeurIPS 2026<span class="visually-hidden"> · Sydney</span></span>
     <h1><span class="name">CEPA</span>: Context-Aware Generative Imputation for Robust Multimodal Learning in Missing Modality Scenarios</h1>
     <div class="authors"><span>Jungwon Choi</span><span>Juho Lee</span></div>
     <div class="affil">Kim Jaechul Graduate School of AI, KAIST</div>
