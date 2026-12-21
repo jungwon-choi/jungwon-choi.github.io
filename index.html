@@ -320,6 +320,24 @@
       font-weight: 500;
     }
 
+
+    button.research-tag { font-family: inherit; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .15s; }
+    button.research-tag:hover { border-color: var(--color-accent); color: var(--color-accent); transform: translateY(-1px); }
+    button.research-tag[aria-pressed="true"], .pub-filter-chip[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+    .pub-filter { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0.2rem; }
+    .pub-filter-chip { font: inherit; font-size: 0.78rem; font-weight: 500; padding: 0.22rem 0.65rem; border-radius: 999px; cursor: pointer;
+      background: var(--color-bg-code); color: var(--color-text-secondary); border: 1px solid var(--color-divider); transition: background .2s, color .2s, border-color .2s; }
+    .pub-filter-chip:hover { border-color: var(--color-accent); color: var(--color-accent); }
+    .pub-filter-chip[aria-pressed="true"]:hover { color: #fff; }
+    .pub-filter-status { font-size: 0.8rem; color: var(--color-text-light); min-height: 1.1em; margin: 0.3rem 0 0; }
+    .publications-section.is-filtered .pub-year-heading,
+    .pub-item.is-hidden { display: none; }
+    .publications-section.is-filtered .pub-list .pub-item:not(.is-hidden) { border-bottom: 1px solid var(--color-divider); }
+    .pub-item.is-leaving { opacity: 0; transform: scale(0.98); transition: opacity .18s ease, transform .18s ease; }
+    @keyframes pubIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .pub-item.is-entering { animation: pubIn .45s cubic-bezier(.2,.7,.2,1) both; }
+    @media (prefers-reduced-motion: reduce) { .pub-item.is-leaving, .pub-item.is-entering { transition: none; animation: none; } }
+
     .profile-open {
       font-size: 0.95rem;
       font-weight: 400;
@@ -746,6 +764,16 @@
       gap: 0.6rem;
       align-items: baseline;
     }
+    .conference-list {
+      display: grid;
+      grid-template-rows: repeat(4, auto);
+      grid-auto-flow: column;
+      grid-auto-columns: max-content;
+      column-gap: 2.5rem;
+    }
+    @media (max-width: 1000px) {
+      .conference-list { grid-template-rows: none; grid-auto-flow: row; }
+    }
     .conference-list li {
       display: grid;
       grid-template-columns: 5rem auto;
@@ -953,17 +981,18 @@
             under the supervision of <a href="https://juho-lee.github.io/" target="_blank" rel="noopener">Prof. Juho Lee</a>.
           </p>
           <p class="profile-bio">
-            My current research focuses on multimodal large language models,
-            addressing real-world challenges such as efficient full-duplex interaction and learning with missing modalities.
-            I also work on generative modeling and healthcare AI, with applications spanning brain imaging, computational pathology, and disease surveillance.
+            My research focuses on <strong>representation learning for multimodal models under real-world constraints</strong>.
+            Currently, I work on multimodal large language models,
+            addressing challenges such as efficient full-duplex interaction and learning with missing modalities.
+            I have also worked on generative modeling and healthcare AI, with applications spanning brain imaging, computational pathology, and disease surveillance.
           </p>
 
-          <div class="research-tags" role="region" aria-label="Research interests" tabindex="0">
-            <span class="research-tag">Multimodal LLMs</span>
-            <span class="research-tag">Full-duplex</span>
-            <span class="research-tag">Missing Modalities</span>
-            <span class="research-tag">Self-supervised</span>
-            <span class="research-tag">Healthcare AI</span>
+          <div class="research-tags" role="group" aria-label="Research interests: select to filter publications">
+            <button type="button" class="research-tag" data-filter="mm" aria-pressed="false" title="Show Multimodal Learning papers">Multimodal Learning</button>
+            <button type="button" class="research-tag" data-filter="rep" aria-pressed="false" title="Show Representation Learning papers">Representation Learning</button>
+            <button type="button" class="research-tag" data-filter="gen" aria-pressed="false" title="Show Generative Models papers">Generative Models</button>
+            <button type="button" class="research-tag" data-filter="robust" aria-pressed="false" title="Show Robustness papers">Robustness</button>
+            <button type="button" class="research-tag" data-filter="health" aria-pressed="false" title="Show Healthcare AI papers">Healthcare AI</button>
           </div>
 
           <p class="profile-open">
@@ -1066,13 +1095,22 @@
         Publications
       </h2>
       <p class="section-subtitle">* Equal contribution</p>
+      <div class="pub-filter" role="group" aria-label="Filter publications by topic">
+        <button type="button" class="pub-filter-chip" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="pub-filter-chip" data-filter="mm" aria-pressed="false">Multimodal Learning</button>
+        <button type="button" class="pub-filter-chip" data-filter="rep" aria-pressed="false">Representation Learning</button>
+        <button type="button" class="pub-filter-chip" data-filter="gen" aria-pressed="false">Generative Models</button>
+        <button type="button" class="pub-filter-chip" data-filter="robust" aria-pressed="false">Robustness</button>
+        <button type="button" class="pub-filter-chip" data-filter="health" aria-pressed="false">Healthcare AI</button>
+      </div>
+      <p class="pub-filter-status" aria-live="polite"></p>
 
       <!-- ===== 2027 ===== -->
       <h3 class="pub-year-heading">2027</h3>
       <ol class="pub-list">
 
         <!-- Paper: DuplexKV (ICLR 2027) -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="mm">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/duplexkv_overview.png" alt="DuplexKV overview: L0-Gate KV cache eviction for a full-duplex speech model, trained with a fixed budget and tuned by Judged Eviction Tuning" loading="lazy">
           </div>
@@ -1099,7 +1137,7 @@
       <ol class="pub-list">
 
         <!-- Paper: Context-Aware Generative Imputation -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="mm gen robust">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/cepa_example.png" alt="CEPA comparison with and without cross-modal information on chest X-rays" loading="lazy">
           </div>
@@ -1122,7 +1160,7 @@
         </li>
 
         <!-- Paper: PROVISION-AF -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="health">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/npj_method.png" alt="PROVISION-AF method: self-supervised ECG reconstruction followed by atrial fibrillation classification" loading="lazy">
           </div>
@@ -1141,7 +1179,7 @@
         </li>
 
         <!-- Paper: Rhinovirus Syndromic Surveillance -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="health">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/forecasting.png" alt="Rhinovirus patient counts: ground truth and predictions from symptom search trends" loading="lazy">
           </div>
@@ -1161,7 +1199,7 @@
         </li>
 
         <!-- Paper: ForestPersons -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/Forestpersons.png" alt="ForestPersons" loading="lazy">
           </div>
@@ -1180,7 +1218,7 @@
         </li>
 
         <!-- Paper: fMRI SOC -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="rep health">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/BDO.png" alt="fMRI SOC" loading="lazy">
           </div>
@@ -1200,7 +1238,7 @@
         </li>
 
         <!-- Paper: Preventing Representation Collapse (ICLR 2026 Re-Align Workshop) -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="mm rep robust">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/CEPA.png" alt="CEPA: Context-Conditional Alignment" loading="lazy">
           </div>
@@ -1219,7 +1257,7 @@
         </li>
 
         <!-- Paper: Bridging the Missing-Modality Gap (ICLR 2026 Trustworthy AI Workshop) -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="mm robust">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/LIM.png" alt="Bridging the Missing-Modality Gap" loading="lazy">
           </div>
@@ -1239,7 +1277,7 @@
         </li>
 
         <!-- Paper: ReaMIL (WACV 2026 LFMBio Workshop, Oral) -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="robust health">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/ReaMIL.jpeg" alt="ReaMIL overview" loading="lazy">
           </div>
@@ -1265,7 +1303,7 @@
       <ol class="pub-list">
 
         <!-- Paper 1: DBFS -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="gen">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/catwild128x128.gif" alt="DBFS diffusion bridge" loading="lazy">
           </div>
@@ -1285,7 +1323,7 @@
         </li>
 
         <!-- Paper 2: STJEMA -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="rep health">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/STJEMA_overview.png" alt="STJEMA overview" loading="lazy">
           </div>
@@ -1304,7 +1342,7 @@
         </li>
 
         <!-- Paper 3: TENET ISBI -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="rep health">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/TENET_Overview.png" alt="TENET overview" loading="lazy">
           </div>
@@ -1329,7 +1367,7 @@
       <ol class="pub-list">
 
         <!-- Paper 4: STMAE -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="rep gen health">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/STMAE_Overview_revised.png" alt="STMAE overview" loading="lazy">
           </div>
@@ -1349,7 +1387,7 @@
         </li>
 
         <!-- Paper 5: TENET NeurIPS-W -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="rep health">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/TENET_embedding.png" alt="TENET embedding" loading="lazy">
           </div>
@@ -1369,7 +1407,7 @@
         </li>
 
         <!-- Paper 6: Uplift AAAI Bridge -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/backend-ts.png" alt="Uplift modeling" loading="lazy">
           </div>
@@ -1395,7 +1433,7 @@
       <ol class="pub-list">
 
         <!-- Paper 7: BPC NeurIPS -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/BPC.png" alt="BPC divergences" loading="lazy">
           </div>
@@ -1421,7 +1459,7 @@
       <ol class="pub-list">
 
         <!-- Paper 8: MS Thesis -->
-        <li class="pub-item">
+        <li class="pub-item" data-tags="robust">
           <div class="pub-thumb-col">
             <img class="pub-thumb" src="./assets/MS_Thesis.png" alt="MS thesis" loading="lazy">
           </div>
@@ -1506,14 +1544,18 @@
         <div class="service-group-title">Conference Reviewer</div>
         <ul class="service-list conference-list">
           <li><span class="service-venue">ICLR</span><span class="service-years">2025&ndash;2027</span></li>
+          <li><span class="service-venue">CVPR</span><span class="service-years">2027</span></li>
           <li><span class="service-venue">AAAI</span><span class="service-years">2027</span></li>
+          <li><span class="service-venue">IJCAI</span><span class="service-years">2027</span></li>
+          <li><span class="service-venue">ECAI</span><span class="service-years">2027</span></li>
           <li><span class="service-venue">ICML</span><span class="service-years">2025&ndash;2026</span></li>
           <li><span class="service-venue">NeurIPS</span><span class="service-years">2026</span></li>
           <li><span class="service-venue">ECCV</span><span class="service-years">2026</span></li>
         </ul>
         <ul class="service-list conference-list-mobile">
           <li><span class="service-venue">ICLR</span><span class="service-years">2025&ndash;2027</span></li>
-          <li><span class="service-venue">AAAI</span><span class="service-years">2027</span></li>
+          <li><span class="service-venue">CVPR · AAAI</span><span class="service-years">2027</span></li>
+          <li><span class="service-venue">IJCAI · ECAI</span><span class="service-years">2027</span></li>
           <li><span class="service-venue">ICML</span><span class="service-years">2025&ndash;2026</span></li>
           <li><span class="service-venue">NeurIPS · ECCV</span><span class="service-years">2026</span></li>
         </ul>
@@ -1642,6 +1684,66 @@
 
       window.addEventListener('scroll', setActive);
       setActive();
+    })();
+
+    // Topic filter for publications
+    (function () {
+      const section = document.getElementById('publications');
+      const items = Array.from(section.querySelectorAll('.pub-item'));
+      const status = section.querySelector('.pub-filter-status');
+      const buttons = Array.from(document.querySelectorAll('.research-tag[data-filter], .pub-filter-chip'));
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let current = 'all';
+
+      function labelOf(key) {
+        const b = section.querySelector('.pub-filter-chip[data-filter="' + key + '"]');
+        return b ? b.textContent : key;
+      }
+
+      function apply(key) {
+        if (key === current) key = 'all';
+        current = key;
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.filter === key)); });
+        const match = function (li) { return key === 'all' || (li.dataset.tags || '').split(' ').indexOf(key) !== -1; };
+
+        // FLIP: remember where visible items are
+        const first = new Map();
+        items.forEach(function (li) { if (!li.classList.contains('is-hidden')) first.set(li, li.getBoundingClientRect().top); });
+
+        const leaving = items.filter(function (li) { return !li.classList.contains('is-hidden') && !match(li); });
+        leaving.forEach(function (li) { li.classList.add('is-leaving'); });
+
+        setTimeout(function () {
+          items.forEach(function (li) {
+            li.classList.remove('is-leaving', 'is-entering');
+            li.classList.toggle('is-hidden', !match(li));
+          });
+          section.classList.toggle('is-filtered', key !== 'all');
+          const shown = items.filter(match);
+          status.textContent = key === 'all' ? '' : shown.length + (shown.length === 1 ? ' paper' : ' papers') + ' on ' + labelOf(key);
+          if (reduce) return;
+          shown.forEach(function (li, i) {
+            if (first.has(li)) {
+              const dy = first.get(li) - li.getBoundingClientRect().top;
+              if (dy) li.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }],
+                                 { duration: 450, easing: 'cubic-bezier(.2,.7,.2,1)' });
+            } else {
+              li.style.animationDelay = (i * 60) + 'ms';
+              li.classList.add('is-entering');
+            }
+          });
+        }, (leaving.length && !reduce) ? 180 : 0);
+      }
+
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () {
+          const fromAbout = b.classList.contains('research-tag');
+          apply(b.dataset.filter);
+          if (fromAbout && current !== 'all') {
+            section.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+          }
+        });
+      });
     })();
   </script>
 
